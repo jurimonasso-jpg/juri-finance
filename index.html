@@ -27,6 +27,9 @@ body.dark{--g:#57dfa0;--r:#ff8792;--gain:#39ce89;--loss:#fb697c;--bg:#0b1c25;--m
 @media(max-width:850px){.add{position:static;box-shadow:none;padding:9px 10px}main>header{flex-wrap:wrap}main>header .tools{margin:5px 0;gap:6px}main>header input[type=month]{width:135px}main>header h1{font-size:21px}}@media(max-width:540px){main>header .tools:has(input,select){justify-content:space-between;width:100%}main>header .tools:has(input,select) .add{position:absolute;top:31px;right:14px;bottom:auto}main>header h1{margin-top:7px;margin-bottom:4px}main>header input[type=month],main>header select{width:100%;flex:1}}
  .pace{margin-top:14px}.pace strong{font-size:clamp(20px,2vw,27px);letter-spacing:-.7px}.pace svg{width:100%;height:164px;display:block;margin-top:8px}.pace header{position:relative;height:18px;margin-bottom:10px}.pace header small,.pace~.category small{font-size:11px}.bills{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;background:var(--p);padding:12px 16px;gap:12px;border-left:4px solid #d69a37;margin:0 0 14px}.bills small{font-weight:400}.bills>b{white-space:nowrap;font-size:16px}.fold section>h2{display:none}.pair .tools{gap:4px}.pair .tools button{padding:8px 9px}.pair .category{border-bottom:1px solid var(--line);border-radius:0}.pair .category:last-child{border:0}.pair .category span{font-weight:550}.pair .category b{font-variant-numeric:tabular-nums}.pair .category i{border-radius:3px}.cash .wallet b{font-size:17px}.cash .balance{font-size:14px}.figure{transition:box-shadow .16s,transform .16s}.figure:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0f395510}.pair .category:hover{background:var(--bg)}.scope .switch button{min-width:92px}
 @media(max-width:720px){.pair .tools button{padding:8px 7px}.cash .wallet b{font-size:14px}.cash .balance{font-size:12px}.scope .switch button{min-width:auto}.bills{padding:10px}.bills small{font-size:11px}.bills>b{font-size:14px}.pair .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pair .tools button{font-size:12px}.pace svg{height:135px}.subnav{display:grid;grid-template-columns:1fr 1fr}.subnav .plain{margin:0;text-align:center}.pair .tools button:last-child:nth-child(odd){grid-column:span 2}.category small{font-size:11px}}
+ .pageTitle{display:flex;align-items:center;gap:10px}.goBack{display:grid;place-items:center;padding:0;width:42px;height:42px;border-radius:50%;color:var(--g);flex:none}.goBack:hover{background:var(--line)}
+@media(max-width:540px){main>header:has(.goBack){display:block}main>header:has(.goBack) .tools{display:flex;justify-content:flex-end;flex-wrap:nowrap}main>header:has(.goBack) .tools .add{position:static;white-space:nowrap}main>header:has(.goBack) .tools input,main>header:has(.goBack) .tools select{width:auto;min-width:0;flex:1}.pageTitle h1{margin:0}.pageTitle{margin:8px 0}}
+@media print{.goBack{display:none}}
 </style>
 <aside id=nav></aside><main id=view></main><dialog id=box></dialog><div role=status id=msg></div><input hidden type=file id=file>
 <script>
@@ -91,7 +94,7 @@ let date=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&iso(new Date(d+'
 if(!b.accounts.every(a=>!a.asof||date(a.asof))||!b.scenes.every(x=>str(x.n)&&x.v.length===15&&x.v.every(Number.isFinite))||!b.rules.every(x=>str(x.c))||!b.fav.every(str)||!b.history.every(x=>date(x.d)&&num(x.b))||!b.goals.every(x=>num(x.target)&&x.target>0&&x.b>=0&&(!x.log||x.log.every(y=>date(y[0])&&num(y[1]))))||b.snapshot&&(!date(b.snapshot.d)||!num(b.snapshot.in)||!num(b.snapshot.out))||!b.plans.every(x=>date(x.d)&&str(x.id))||!b.rows.every(x=>x.t!=='Giroconto'||x.v<0)||b.fund!=null&&!num(b.fund)||!b.cats.length||b.rate<0||b.gross<0||!b.years||Object.values(b.years).some(x=>!x||Object.values(x).some(v=>v!=null&&!Number.isFinite(v))))throw Error('Dati incompleti')
 if(b.asd)b.asd=cleanASD(b.asd);return b}
 function pick(json){let f=$('file');f.accept=json?'.json':'.csv';f.value='';f.onchange=async()=>{try{if(!f.files.length)return;let buf=await f.files[0].arrayBuffer(),s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{s=new TextDecoder('windows-1252').decode(buf)}
-if(!json)return preview(parseCSV(s));let b=validate(await decode(JSON.parse(s)));if(confirm('Sostituire tutti i dati con '+b.rows.length+' movimenti? Prima conserva un backup.')){db=b;page=0;m=db.rows.map(x=>x.d).sort().at(-1)?.slice(0,7)||today.slice(0,7);if(b.snapshot&&b.snapshot.d.slice(0,7)>m)m=b.snapshot.d.slice(0,7);filter={};selected.clear();save('Backup ripristinato')}}catch(e){alert('File rifiutato. '+e.message)}};f.click()}
+if(!json)return preview(parseCSV(s));let b=validate(await decode(JSON.parse(s)));if(confirm('Sostituire tutti i dati con '+b.rows.length+' movimenti? Prima conserva un backup.')){trail.length=0;visiblePage=null;db=b;page=0;m=db.rows.map(x=>x.d).sort().at(-1)?.slice(0,7)||today.slice(0,7);if(b.snapshot&&b.snapshot.d.slice(0,7)>m)m=b.snapshot.d.slice(0,7);filter={};selected.clear();save('Backup ripristinato')}}catch(e){alert('File rifiutato. '+e.message)}};f.click()}
 function csv(a){let rows=[['Data','Tipo','Euro','Conto','Destinazione','Categoria','Descrizione','Note','Tag','Originale'],...a.map(x=>[it(x.d),x.t,x.v/100,x.a,x.z,x.c,x.desc,x.n,x.tag,JSON.stringify(x.o)])];download('Movimenti.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/^[=+@-]/,s=>typeof v==='number'?s:"'"+s).replaceAll('"','""')+'"').join(';')).join('\r\n'))}
 function remove(a,x){if(confirm('Eliminare questa voce?')){a.splice(a.indexOf(x),1);save('Eliminato')}}
 function edit(x={},copy=false,plan=false){
@@ -526,11 +529,42 @@ let p=prompt('Password del backup')
 if(!p)throw Error('Ripristino annullato')
 try{let k=await derive(p,new Uint8Array(obj.salt)),buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(obj.iv)},k,new Uint8Array(obj.data));return JSON.parse(new TextDecoder().decode(buf))}catch{throw Error('Password errata o file danneggiato')}}
 const pages=['Home','Movimenti','Analisi','Budget','Patrimonio','Piano','Dati'],icons=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M3 7H21L16 2M21 17H3L8 22','M4 20V12M12 20V4M20 20V9','M3 5H21V20H3ZM21 10H14V15H21','M2 9L12 3 22 9ZM5 12V18M12 12V18M19 12V18M2 21H22','M3 20L10 12 14 15 21 5M14 5H21V12','M4 4H20V20H4ZM8 9H16M8 14H16']
+const trail=[]
+let visiblePage=null
+function trackView(){
+ const next={page,m,from,to,filter,limit,annual,graphMode,graphSpan,homeAnnual,homeYear,compareYear,omitTax,studioOpen,studioPeriod,studioYear,onlyActive}
+ if(visiblePage&&(page!==visiblePage.page||studioOpen!==visiblePage.studioOpen||page===1&&JSON.stringify(filter)!==JSON.stringify(visiblePage.filter))){
+  visiblePage.scroll=window.scrollY
+  visiblePage.folds=[...document.querySelectorAll('#view details')].map(el=>el.open)
+  trail.push(visiblePage)
+  if(trail.length>40)trail.shift()
+ }
+ visiblePage=next
+}
+function goBack(){
+ const last=trail.pop()
+ if(!last)return
+ $('box').close()
+ ;({page,m,from,to,filter,limit,annual,graphMode,graphSpan,homeAnnual,homeYear,compareYear,omitTax,studioOpen,studioPeriod,studioYear,onlyActive}=last)
+ visiblePage=null
+ selected.clear()
+ render()
+ document.querySelectorAll('#view details').forEach((el,i)=>{if(i<last.folds.length)el.open=last.folds[i]})
+ scrollTo(0,last.scroll)
+}
+function backArrow(){
+ const last=trail.at(-1)
+ if(!last)return ''
+ const title='Torna a '+(last.studioOpen?'Attività ASD':pages[last.page])
+ return visualButton(title,'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4 M11 5L4 12L11 19"/></svg>',goBack,'goBack')
+}
+
 function render(){
+trackView()
 actions=[];document.body.classList.toggle('dark',!!db.dark)
 $('nav').innerHTML='<strong><svg width=32 height=34 viewBox="0 0 32 34"><path fill="#66ecc4" d="M3 4H29L25 10H18V22Q18 32 3 30L6 24Q12 25 12 20V10H0ZM21 14H29L26 20H21Z"/></svg> JURI FINANCE</strong>'+pages.map((p,i)=>'<button class="'+(page===i?'active':'')+'" onclick="jump('+i+')"><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round><path d="'+icons[i]+'"/></svg>'+p+'</button>').join('')
 let snap=db.snapshot,base=snap?range(actual(),snap.d.slice(0,7)+'-01',snap.d):[]
-$('view').innerHTML='<strong class=mobile>JURI FINANCE</strong><header><h1>'+(page===0?'Panoramica':pages[page])+'</h1>'+tools((page===0&&homeAnnual?homeYears():![1,6].includes(page)&&!(page===5&&studioOpen)?'<input aria-label="Mese" type=month value="'+m+'" onchange="if(this.value){m=this.value;from=to=\'\';render()}">':'')+button('＋ Movimento',()=>edit(),'cta add'))+'</header>'+(db.demo?small('DEMO · dati simulati · esci da Dati'):'')+(snap&&[0,2,4,5].includes(page)&&(residual().length||income(base)>snap.in||spend(base)>snap.out)?small('Saldi ancorati al '+it(snap.d)+'. '+(income(base)>snap.in||spend(base)>snap.out?'⚠ Dettagli oltre il riepilogo, controlla i doppioni.':residual().length?'Dicembre '+snap.d.slice(0,4)+' include totali da dettagliare.':'Riepilogo coperto.')):'')+(free()<0&&known()?small('⚠ Fondi superiori alla liquidità'):'')+[dashboard,movements,analysis,budget,wealth,plans,dataPage][page]()+'<footer>I tuoi soldi. Il tuo tempo. Le tue scelte.</footer>'
+$('view').innerHTML='<strong class=mobile>JURI FINANCE</strong><header><div class="pageTitle">'+backArrow()+'<h1>'+(page===0?'Panoramica':pages[page])+'</h1></div>'+tools((page===0&&homeAnnual?homeYears():![1,6].includes(page)&&!(page===5&&studioOpen)?'<input aria-label="Mese" type=month value="'+m+'" onchange="if(this.value){m=this.value;from=to=\'\';render()}">':'')+button('＋ Movimento',()=>edit(),'cta add'))+'</header>'+(db.demo?small('DEMO · dati simulati · esci da Dati'):'')+(snap&&[0,2,4,5].includes(page)&&(residual().length||income(base)>snap.in||spend(base)>snap.out)?small('Saldi ancorati al '+it(snap.d)+'. '+(income(base)>snap.in||spend(base)>snap.out?'⚠ Dettagli oltre il riepilogo, controlla i doppioni.':residual().length?'Dicembre '+snap.d.slice(0,4)+' include totali da dettagliare.':'Riepilogo coperto.')):'')+(free()<0&&known()?small('⚠ Fondi superiori alla liquidità'):'')+[dashboard,movements,analysis,budget,wealth,plans,dataPage][page]()+'<footer>I tuoi soldi. Il tuo tempo. Le tue scelte.</footer>'
 if(page===2)for(let section of $('view').querySelectorAll('main > section')){
  const h=section.querySelector('h2')
  if(!h)continue
