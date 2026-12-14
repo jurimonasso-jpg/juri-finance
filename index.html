@@ -25,6 +25,8 @@ body.dark{--g:#57dfa0;--r:#ff8792;--gain:#39ce89;--loss:#fb697c;--bg:#0b1c25;--m
 .scope,.overview{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.scope{justify-content:space-between;margin:12px 0}.scope .switch{background:var(--line);border-radius:13px}.scope .switch button{padding:9px 16px}.scope .chosen,.pair .tools .chosen{background:#08645a;color:white}.overview{font-size:13px;color:var(--m);margin:-8px 0 16px}.scope b{font-size:15px}.chart span{background:var(--gain)}.chart span+span{background:var(--loss)}.keys{flex-wrap:wrap}.column span{min-width:3px}.column em{box-shadow:0 0 0 1px var(--p)}
 @media(max-width:720px){.scope b{font-size:13px}.scope .switch button{padding:8px 10px}.overview{font-size:12px}.figure>small:first-of-type{font-size:13px}.pair .tools button{font-size:12px;padding:8px 6px}}
 @media(max-width:850px){.add{position:static;box-shadow:none;padding:9px 10px}main>header{flex-wrap:wrap}main>header .tools{margin:5px 0;gap:6px}main>header input[type=month]{width:135px}main>header h1{font-size:21px}}@media(max-width:540px){main>header .tools:has(input,select){justify-content:space-between;width:100%}main>header .tools:has(input,select) .add{position:absolute;top:31px;right:14px;bottom:auto}main>header h1{margin-top:7px;margin-bottom:4px}main>header input[type=month],main>header select{width:100%;flex:1}}
+ .pace{margin-top:14px}.pace strong{font-size:clamp(20px,2vw,27px);letter-spacing:-.7px}.pace svg{width:100%;height:164px;display:block;margin-top:8px}.pace header{position:relative;height:18px;margin-bottom:10px}.pace header small,.pace~.category small{font-size:11px}.bills{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;background:var(--p);padding:12px 16px;gap:12px;border-left:4px solid #d69a37;margin:0 0 14px}.bills small{font-weight:400}.bills>b{white-space:nowrap;font-size:16px}.fold section>h2{display:none}.pair .tools{gap:4px}.pair .tools button{padding:8px 9px}.pair .category{border-bottom:1px solid var(--line);border-radius:0}.pair .category:last-child{border:0}.pair .category span{font-weight:550}.pair .category b{font-variant-numeric:tabular-nums}.pair .category i{border-radius:3px}.cash .wallet b{font-size:17px}.cash .balance{font-size:14px}.figure{transition:box-shadow .16s,transform .16s}.figure:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0f395510}.pair .category:hover{background:var(--bg)}.scope .switch button{min-width:92px}
+@media(max-width:720px){.pair .tools button{padding:8px 7px}.cash .wallet b{font-size:14px}.cash .balance{font-size:12px}.scope .switch button{min-width:auto}.bills{padding:10px}.bills small{font-size:11px}.bills>b{font-size:14px}.pair .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pair .tools button{font-size:12px}.pace svg{height:135px}.subnav{display:grid;grid-template-columns:1fr 1fr}.subnav .plain{margin:0;text-align:center}.pair .tools button:last-child:nth-child(odd){grid-column:span 2}.category small{font-size:11px}}
 </style>
 <aside id=nav></aside><main id=view></main><dialog id=box></dialog><div role=status id=msg></div><input hidden type=file id=file>
 <script>
@@ -255,6 +257,52 @@ function spendingRing(a){
  })
  return panel('Dove spendi · '+(homeAnnual?homeYear:monthName(m)),'<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-width="16">'+arcs+'</svg><div>'+small('Uscite')+'<b class=neg>'+fmt(total)+'</b></div></div>'+legend+(total!==spend(a)?small('Escluse le categorie con rimborsi netti.'):''))
 }
+let compareYear=false,omitTax=false
+function paceData(){
+ const yearly=homeAnnual,now=yearly?homeYear:m
+ const prior=yearly?String(+now-1):compareYear?shift(now,-12):shift(now,-1)
+ const start=k=>k+(yearly?'-01-01':'-01')
+ const finish=k=>yearly?k+'-12-31':end(k)
+ if(start(now)>today)return null
+ const last=finish(now)<today?finish(now):today
+ const oldMonth=yearly?prior+last.slice(4,7):prior
+ const count=Math.min(+last.slice(-2),+end(oldMonth).slice(-2))
+ const cutoff=k=>(yearly?k+last.slice(4,7):k)+'-'+pad(count)
+ const all=flows().filter(x=>!omitTax||x.c!==tax)
+ function parts(k){
+ const rows=range(all,start(k),cutoff(k))
+ const points=Array(yearly?+last.slice(5,7):count).fill(0)
+ for(const x of rows)points[+(yearly?x.d.slice(5,7):x.d.slice(8))-1]+=cost(x)
+ for(let i=1;i<points.length;i++)points[i]+=points[i-1]
+ return {rows,points,label:yearly?k:monthName(k),value:spend(rows),dates:it(start(k))+' – '+it(cutoff(k))}
+ }
+ return [parts(now),parts(prior)]
+}
+function pacePanel(){
+ let controls=tools((homeAnnual?'':button(compareYear?'Confronta col mese prima':'Stesso mese un anno fa',()=>{compareYear=!compareYear;render()},'plain'))+button(omitTax?'Includi F24':'Escludi F24',()=>{omitTax=!omitTax;render()},omitTax?'chosen':'plain'))
+ const data=paceData()
+ if(!data||data.some(d=>!d.rows.length))return controls+small('Servono movimenti in entrambi i periodi per confrontare le spese.')
+ const [cur,prev]=data,diff=cur.value-prev.value,n=cur.points.length
+ const max=Math.max(1,...cur.points,...prev.points),min=Math.min(0,...cur.points,...prev.points)
+ const y=v=>155-140*(v-min)/(max-min)
+ function path(d){return 'M0 '+y(0)+d.points.map((v,i)=>' L'+(i+1)*360/n+' '+y(v)).join('')}
+ let graph='<svg viewBox="0 0 360 170" preserveAspectRatio="none" role="img" aria-label="Uscite cumulate nei due periodi"><defs><linearGradient id="tint" x2="0" y2="1"><stop stop-color="var(--loss)" stop-opacity=".18"/><stop offset="1" stop-color="var(--loss)" stop-opacity=".01"/></linearGradient></defs>'+[15,50,85,120,155].map(h=>'<path d="M0 '+h+'H360" stroke="var(--line)" stroke-dasharray="3 4"/>').join('')+'<path d="'+path(cur)+' L360 155 H0 Z" fill="url(#tint)"/><path d="'+path(prev)+'" stroke="var(--m)" fill="none" stroke-width="2.4" stroke-dasharray="5 5"/><path d="'+path(cur)+'" stroke="var(--loss)" fill="none" stroke-width="3"/><circle cx="356" cy="'+y(cur.value)+'" r="4" fill="var(--loss)"/></svg>'
+ let label=i=>homeAnnual?months[i-1]:i
+ let labels=[...new Set([0,Math.ceil(n/3),Math.ceil(n*2/3),n])].map(i=>'<small style="position:absolute;left:'+i*100/n+'%;transform:translateX('+(i===0?0:i===n?-100:-50)+'%)">'+(i?label(i):'Inizio')+'</small>').join('')
+ const selected=data.map((d,i)=>visualButton(d.dates,dot(i?'var(--m)':'var(--loss)')+'<span>'+d.label+small(d.dates)+'</span><b>'+fmt(d.value)+'</b>',()=>drill(d.rows.filter(cost)),'category')).join('')
+ const groups=[...new Set(data.flatMap(d=>d.rows.filter(cost).map(x=>group(x.c))))]
+ const changes=groups.map(k=>{const [a,b]=data.map(d=>d.rows.filter(x=>cost(x)&&group(x.c)===k));return {k,a,b,v:spend(a)-spend(b)}}).filter(x=>x.v).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))
+ return controls+'<div class="pace"><strong class="'+tone(-diff)+'">'+(diff?fmt(Math.abs(diff))+(diff>0?' in più':' in meno'):'Stessa spesa')+'</strong>'+small('Uscite cumulate · '+(omitTax?'F24 esclusi':'F24 inclusi'))+graph+'<header>'+labels+'</header></div>'+selected+
+ (changes.length?'<h3>Cosa è cambiato</h3>'+changes.slice(0,3).map(({k,a,b,v})=>visualButton(k+' · '+signed(v),'<span>'+esc(k)+'</span><b class="'+tone(-v)+'">'+signed(v)+'</b>',()=>modal(k,line(cur.dates,fmt(spend(a)),'Movimenti',()=>drill(a))+line(prev.dates,fmt(spend(b)),'Movimenti',()=>drill(b))),'category')).join(''):'')+small('Stessi giorni di calendario. Uno storico incompleto può alterare il confronto.')
+}
+function nextBills(){
+ const cutoff=new Date(Date.parse(today)+6*86400000).toISOString().slice(0,10)
+ const expenses=db.plans.filter(x=>x.t==='Uscita'&&x.d>=today&&x.d<=cutoff).sort((a,b)=>a.d.localeCompare(b.d))
+ const late=db.plans.filter(x=>x.t==='Uscita'&&x.d<today).length
+ if(!expenses.length&&!late)return ''
+ return '<button class="bills" onclick="actions['+(actions.push(()=>modal('Scadenze da verificare',upcoming(db.plans.filter(x=>x.t==='Uscita'&&x.d<=cutoff))))-1)+']()"><span><b>Prossimi 7 giorni</b>'+small((expenses.length?expenses.length+' uscite previste':'Nessuna uscita prevista')+(late?' · '+late+' scadute':'')+' · saldo invariato')+'</span><b>'+fmt(spend(expenses))+' ›</b></button>'
+}
+
 function flowsPanel(){
  const lastMonth=homeAnnual?(homeYear===today.slice(0,4)?today.slice(0,7):homeYear+'-12'):m
  let span=homeAnnual?+lastMonth.slice(-2):graphSpan
@@ -263,6 +311,8 @@ function flowsPanel(){
  if(homeAnnual)controls='<header><h2>Andamento '+homeYear+'</h2></header>'
  if(graphMode===2){let running=0;for(let item of data){running+=item.s;item.s=running}}
  let tabs=tools(button('Entrate e uscite',()=>{graphMode=0;render()},graphMode?'plain':'chosen')+button('Saldo mensile',()=>{graphMode=1;render()},graphMode===1?'chosen':'plain')+(homeAnnual?button('Cumulato',()=>{graphMode=2;render()},graphMode===2?'chosen':'plain'):''))
+ tabs=tabs.replace('</div>',button('Confronta spese',()=>{graphMode=3;render()},graphMode===3?'chosen':'plain')+'</div>')
+ if(graphMode===3)return '<section><h2>Confronto spese</h2>'+tabs+pacePanel()+'</section>'
  return '<section>'+controls+tabs+plot(data,graphMode)+small(graphMode===2?'Tocca un punto per vedere i movimenti da gennaio a quel mese.':'Seleziona un mese per aprire i movimenti. Trattino = nessun dato.')+'</section>'
 }
 function plot(data,mode){
@@ -299,7 +349,7 @@ let y=range(flows(),yr+'-01-01',stop),a=homeAnnual?y:period(m),prev=homeAnnual?r
 Flussi:()=>'<div class=pair>'+flowsPanel()+spendingRing(a)+'</div>',
 Sintesi:()=>panel(homeAnnual?'Riepilogo '+yr:'Dentro il mese',line('Studio · incassi attribuiti',fmt(earned(a)))+line('Entrate da dettagliare',fmt(income(a.filter(x=>x.virtual))))+line('Uscite da dettagliare',fmt(spend(a.filter(x=>x.virtual))))+line('Regali ricevuti',fmt(gifts(a)))+line('Costi professionali',fmt(business(a)))+line('Spese personali classificate',fmt(personal(a.filter(x=>!x.virtual&&x.c!==other))))+line('F24 registrati',fmt(fees(a)))+line(homeAnnual?'Budget annuo residuo':'Budget mensile residuo',fmt(budget-used),'Solo categorie con budget')+bar(used,budget)+line('Patrimonio stimato oggi',known()?fmt(worth()):'Da completare')+line('Fondo fiscale',fmt(db.fund||0))+db.goals.map(x=>line(x.n,fmt(x.b),pct(x.b,x.target))).join('')),
 Segnali:()=>homeAnnual?panel('Bilancio '+yr,line('Tasso di risparmio',pct(net(y),income(y)))+line('Mesi con movimenti',new Set(y.map(x=>x.d.slice(0,7))).size)+line('Ultimo movimento',it(y.map(x=>x.d).sort().at(-1)||'—'))):panel('Da tenere d’occhio',insights(m)),Scadenze:()=>db.plans.length?panel('In programma',upcoming()):'',Recenti:()=>panel('Ultime operazioni',list([...a].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5))+button('Vedi tutte',()=>drill(a),'plain'))}
-return (!db.rows.length?panel('Parti dai tuoi dati',tools(button('Ripristina JSON',()=>pick(true),'cta')+button('Importa CSV',()=>pick(false))+button('Apri demo',()=>{location.hash='demo';location.reload()}))):'')+cashHero(y)+homeSwitch()+figures(a,prev,!homeAnnual&&m===today.slice(0,7)&&today<end(m),homeAnnual?'anno':'mese')+'<div class="overview">'+(homeAnnual?'Tasso di risparmio '+pct(net(a),income(a)):'Saldo '+yr+' <b class="'+tone(net(y))+'">'+signed(net(y))+'</b>')+' · Ultima operazione '+it(a.map(x=>x.d).sort().at(-1)||'—')+'</div>'+db.widgets.filter(k=>!db.hidden.includes(k)).map(k=>w[k]()).join('')}
+return (!db.rows.length?panel('Parti dai tuoi dati',tools(button('Ripristina JSON',()=>pick(true),'cta')+button('Importa CSV',()=>pick(false))+button('Apri demo',()=>{location.hash='demo';location.reload()}))):'')+cashHero(y)+(!db.hidden.includes('Scadenze')?nextBills():'')+homeSwitch()+figures(a,prev,!homeAnnual&&m===today.slice(0,7)&&today<end(m),homeAnnual?'anno':'mese')+'<div class="overview">'+(homeAnnual?'Tasso di risparmio '+pct(net(a),income(a)):'Saldo '+yr+' <b class="'+tone(net(y))+'">'+signed(net(y))+'</b>')+' · Ultima operazione '+it(a.map(x=>x.d).sort().at(-1)||'—')+'</div>'+db.widgets.filter(k=>!db.hidden.includes(k)).map(k=>k==='Sintesi'?'<section><details class="fold"><summary>'+ (homeAnnual?'Dettagli annuali':'Dettagli del mese')+'</summary>'+w[k]()+'</details></section>':w[k]()).join('')}
 function widgets(){modal('Home',db.widgets.map((k,i)=>line(k,db.hidden.includes(k)?'Nascosto':'Visibile', '',()=>{db.hidden=db.hidden.includes(k)?db.hidden.filter(t=>t!==k):[...db.hidden,k];save()})+(i?button('↑ Sposta in alto',()=>{db.widgets.splice(i,1);db.widgets.splice(i-1,0,k);save()},'plain'):'')).join('')+small('Tocca il nome per nascondere o mostrare.'))}
 function movements(){
 let a=[...db.rows,...filter.virtual||[]].filter(x=>(!filter.ids||filter.ids.includes(x.id))&&(!filter.l||x.d>=filter.l)&&(!filter.h||x.d<=filter.h)&&(!filter.q||x.q)&&(!filter.a||[x.a,x.z].includes(filter.a))&&(!filter.c||x.c===filter.c)&&(!filter.t||x.t===filter.t)&&(!filter.s||[x.c,x.n,x.desc,x.tag,x.kind,x.need,x.v/100,x.o?.Categoria].join(' ').toLowerCase().includes(filter.s.toLowerCase()))).sort((a,b)=>b.d.localeCompare(a.d))
