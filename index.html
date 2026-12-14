@@ -15,6 +15,16 @@ section,.figure{border:1px solid var(--line);border-radius:18px;box-shadow:0 3px
 @media(max-width:850px){main{padding:14px 14px 160px}aside{padding:5px 3px calc(5px + env(safe-area-inset-bottom))}aside button{padding:9px 0;font-size:10px}.mobile{font-size:11px;color:var(--g);letter-spacing:1.8px}h1{font-size:23px}section{padding:16px}.figures{gap:9px}.figure{padding:12px}.cash{margin-top:9px}.subnav{gap:6px}.subnav button{font-size:12px;padding:7px}.add{bottom:calc(82px + env(safe-area-inset-bottom))}}
 @media(max-width:720px){.pair{grid-template-columns:100%}.cash{grid-template-columns:100%;padding:18px}.wallet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 10px}.wallet .balance{display:block;font-size:12px;color:#cff7ec;padding:10px 4px;line-height:1.5;border:0}.wallet .balance b{font-size:15px}.wallet span{display:none}.total small:nth-last-child(2){display:inline;margin-right:8px;font-size:12px}.cash .total b{font-size:14px}.cash big{font-size:34px}.subnav .plain{margin:0}.figures{grid-template-columns:1fr 1fr}.figure:last-child{grid-column:span 2}.figure b{font-size:19px}.figure small:last-child{font-size:11px}.figure:last-child .badge{width:34px;height:34px}.titleline{margin:10px 0}.switch button,.pair .tools button{padding:7px 9px;font-size:12px}.plot{height:158px;margin-left:38px}.pair h2{font-size:16px}.pair .tools{gap:3px}.column small{font-size:10px}.category{font-size:13px}.tick span{font-size:10px}}
 @media print{.subnav,.switch,.add{display:none}.pair{display:block}.fold::details-content{content-visibility:visible}.figure{break-inside:avoid}}
+body{--g:#087343;--r:#bc283c;--gain:#13985c;--loss:#db4052;--bg:#f4f7f8;--m:#506174}
+body.dark{--g:#57dfa0;--r:#ff8792;--gain:#39ce89;--loss:#fb697c;--bg:#0b1c25;--m:#bbccd5}
+.pos{color:var(--g)}.neg{color:var(--r)}.neutral{color:var(--t)}
+.figure.posCard{border-color:color-mix(in srgb,var(--gain) 35%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--gain) 8%,var(--p)),var(--p))}
+.figure.negCard{border-color:color-mix(in srgb,var(--loss) 35%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--loss) 7%,var(--p)),var(--p))}
+.posCard .badge{color:#05693d;background:#d6f6e5}.negCard .badge{color:#b01c38;background:#ffe0e4}.neutralCard .badge{color:var(--m);background:var(--bg)}
+.figure>small:first-of-type{font-size:14px;font-weight:650;color:var(--t)}
+.scope,.overview{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.scope{justify-content:space-between;margin:12px 0}.scope .switch{background:var(--line);border-radius:13px}.scope .switch button{padding:9px 16px}.scope .chosen,.pair .tools .chosen{background:#08645a;color:white}.overview{font-size:13px;color:var(--m);margin:-8px 0 16px}.scope b{font-size:15px}.chart span{background:var(--gain)}.chart span+span{background:var(--loss)}.keys{flex-wrap:wrap}.column span{min-width:3px}.column em{box-shadow:0 0 0 1px var(--p)}
+@media(max-width:720px){.scope b{font-size:13px}.scope .switch button{padding:8px 10px}.overview{font-size:12px}.figure>small:first-of-type{font-size:13px}.pair .tools button{font-size:12px;padding:8px 6px}}
+@media(max-width:850px){.add{position:static;box-shadow:none;padding:9px 10px}main>header{flex-wrap:wrap}main>header .tools{margin:5px 0;gap:6px}main>header input[type=month]{width:135px}main>header h1{font-size:21px}}@media(max-width:540px){main>header .tools:has(input,select){justify-content:space-between;width:100%}main>header .tools:has(input,select) .add{position:absolute;top:31px;right:14px;bottom:auto}main>header h1{margin-top:7px;margin-bottom:4px}main>header input[type=month],main>header select{width:100%;flex:1}}
 </style>
 <aside id=nav></aside><main id=view></main><dialog id=box></dialog><div role=status id=msg></div><input hidden type=file id=file>
 <script>
@@ -182,7 +192,7 @@ let s=db.snapshot;if(!s||s.d>today)return []
 let a=range(actual(),s.d.slice(0,7)+'-01',s.d),r=[]
 for(let [t,v] of [['Entrata',s.in-income(a)],['Uscita',spend(a)-s.out]])if(t==='Entrata'?v>0:v<0)r.push({t,v,c:'Riepilogo da dettagliare',d:s.d,n:'Residuo schermata Fast Budget',a:'Conti complessivi',virtual:true})
 return r}
-function summary(a){return grid(metric('Entrate',fmt(income(a)),earned(a)?'Studio '+fmt(earned(a)):'','pos')+metric('Uscite',fmt(spend(a)),hours(spend(a))+' di lavoro','neg')+metric('Risparmio',fmt(net(a)),pct(net(a),income(a))+' delle entrate'))}
+function summary(a){return grid(metric('Entrate',fmt(income(a)),earned(a)?'Studio '+fmt(earned(a)):'','pos')+metric('Uscite',fmt(spend(a)),hours(spend(a))+' di lavoro','neg')+metric('Saldo',signed(net(a)),pct(net(a),income(a))+' delle entrate',tone(net(a))))}
 function jump(i){studioOpen=false;$('box').close();page=i;selected.clear();limit=50;render();scrollTo(0,0)}
 function drill(a){$("box").close();filter={ids:a.map(x=>x.id),virtual:a.filter(x=>x.virtual)};jump(1)}
 function chart(last,account){
@@ -194,7 +204,7 @@ return '<button title="'+(missing?'Saldo non disponibile':title)+'" aria-label="
 function breakdown(a,fn=group,f=cost){
 let b=buckets(a,fn,f),total=sum(b,x=>x[1]),cum=0
 return b.map(([k,v])=>{cum+=v;let sub=a.filter(x=>fn(x.c)===k&&f(x));return line(k,fmt(v),pct(v,total)+' · '+sub.length+' operazioni · '+hours(v)+' · cumulato '+pct(cum,total),()=>drill(sub))+bar(v,total)}).join('')||small('Nessun movimento')}
-function list(a,check=false){return [...a].sort((a,b)=>b.d.localeCompare(a.d)).map(x=>'<div class=row>'+(check&&!x.virtual?'<input type=checkbox aria-label="Seleziona" '+(selected.has(x.id)?'checked':'')+' onchange="actions['+(actions.push(()=>selected.has(x.id)?selected.delete(x.id):selected.add(x.id))-1)+']()">':'')+'<div>'+(x.virtual?esc(x.c):button(x.n||x.desc||x.c,()=>edit(x),'plain'))+small(it(x.d)+' · '+x.a+(x.z?' → '+x.z:'')+(x.n||x.desc?' · '+x.c:'')+(x.q?' · ⚑ Verifica':''))+'</div><div class="'+(x.v>0?'pos':'neg')+'"><b>'+fmt(x.v)+'</b>'+small(db.showHours&&cost(x)?hours(cost(x)):x.t)+'</div></div>').join('')||small('Nessun movimento')}
+function list(a,check=false){return [...a].sort((a,b)=>b.d.localeCompare(a.d)).map(x=>'<div class=row>'+(check&&!x.virtual?'<input type=checkbox aria-label="Seleziona" '+(selected.has(x.id)?'checked':'')+' onchange="actions['+(actions.push(()=>selected.has(x.id)?selected.delete(x.id):selected.add(x.id))-1)+']()">':'')+'<div>'+(x.virtual?esc(x.c):button(x.n||x.desc||x.c,()=>edit(x),'plain'))+small(it(x.d)+' · '+x.a+(x.z?' → '+x.z:'')+(x.n||x.desc?' · '+x.c:'')+(x.q?' · ⚑ Verifica':''))+'</div><div class="'+(['Giroconto','Rettifica'].includes(x.t)?'neutral':tone(x.v))+'"><b>'+fmt(x.v)+'</b>'+small(db.showHours&&cost(x)?hours(cost(x)):x.t)+'</div></div>').join('')||small('Nessun movimento')}
 function mean(p,n,fn){return sum(Array.from({length:n},(_,i)=>fn(period(shift(p,-i)))))/n}
 function insights(p){
 let a=period(p),prev=period(shift(p,-1)),res=[],past=[1,2,3].map(i=>period(shift(p,-i)))
@@ -207,22 +217,33 @@ if(extra)res.push([extra,'Spese straordinarie',fmt(extra)+' nel mese',()=>drill(
 if(a.length&&prev.length&&net(a)<net(prev)&&income(a)>income(prev))res.push([net(prev)-net(a),'Incassi in aumento, risparmio in calo',fmt(net(a)-net(prev))+' rispetto al mese prima',()=>jump(2)])
 return res.sort((a,b)=>b[0]-a[0]).slice(0,3).map(([v,t,d,f])=>line(t,v===1e10?'':fmt(v),d,f)).join('')||small('Nessuno scostamento rilevante sui dati disponibili.')}
 function liquidKnown(){return db.accounts.filter(a=>a.k==='Liquido').every(a=>a.b!=null)}
-let graphMode=0,graphSpan=6
-const palette=['#0aa68b','#6178da','#ef9956','#ae79ca','#42a5cb','#92a6af']
+let graphMode=0,graphSpan=6,homeAnnual=false,homeYear=today.slice(0,4)
+function tone(value){return value>0?'pos':value<0?'neg':'neutral'}
+function signed(value){return (value>0?'+':'')+fmt(value)}
+function homeYears(){
+ const years=[...new Set([today.slice(0,4),...actual().map(x=>x.d.slice(0,4))])].sort().reverse()
+ return '<select aria-label="Anno" onchange="homeYear=this.value;render()">'+years.map(k=>'<option '+(homeYear===k?'selected':'')+'>'+k+'</option>').join('')+'</select>'
+}
+function homeSwitch(){
+ const current=homeYear===today.slice(0,4)
+ const pick=on=>{homeAnnual=on;if(on)homeYear=today.slice(0,4);graphMode=0;render()}
+ return '<div class="scope"><div class="switch">'+button('Mese',()=>pick(false),homeAnnual?'':'chosen')+button(homeAnnual&&!current?'Anno intero':'Anno a oggi',()=>pick(true),homeAnnual?'chosen':'')+'</div><b>'+(homeAnnual?'01/01/'+homeYear+' – '+(current?it(today):'31/12/'+homeYear):monthName(m))+'</b></div>'
+}
+const palette=['#d23e52','#ec7848','#9066bb','#e7ac39','#6284cc','#9a8796']
 const visualButton=(title,html,fn,cls='')=>'<button type="button" class="'+cls+'" title="'+esc(title)+'" aria-label="'+esc(title)+'" onclick="actions['+(actions.push(fn)-1)+']()">'+html+'</button>'
 const dot=color=>'<i style="background:'+color+'"></i>'
 const monthName=k=>months[+k.slice(-2)-1]+' '+k.slice(0,4)
-function figures(a,prev,partial=false){
+function figures(a,prev,partial=false,scope='periodo'){
  if(partial)prev=prev.filter(x=>x.d.slice(-2)<=today.slice(-2))
- return '<div class="figures">'+[['Entrate',income,'↙','green'],['Uscite',spend,'↗','orange'],['Risparmio',net,'◇','blue']].map(([label,fn,icon,c])=>{
+ return '<div class="figures">'+[['Entrate',income,'↙','green'],['Uscite',spend,'↗','orange'],['Saldo '+(scope==='anno'?'annuo':scope==='mese'?'del mese':'del periodo'),net,'◇','blue']].map(([label,fn,icon,c])=>{
  let v=fn(a),delta=prev?.length?v-fn(prev):null
- let info=delta!=null&&a.length?(delta>0?'+':'')+fmt(delta)+(partial?' sugli stessi giorni':' sul mese prima'):fn===income?'Studio '+fmt(earned(a)):fn===spend?(db.rate?hours(v)+' di lavoro':'Spese al netto dei rimborsi'):income(a)?pct(v,income(a))+' delle entrate':'Entrate meno uscite'
- return visualButton(label+' · '+fmt(v),'<span class="badge '+c+'">'+'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(c==='green'?'M19 5L5 19M5 8V19H16':c==='orange'?'M5 19L19 5M8 5H19V16':'M3 16L10 9L15 14L21 6M15 6H21V12')+'"/></svg></span>'+small(label)+'<b>'+fmt(v)+'</b>'+small(info),()=>drill(a.filter(x=>fn===net||fn([x]))),'figure')
+ let info=delta!=null&&a.length?(delta>0?'+':'')+fmt(delta)+(scope==='anno'?' sullo stesso periodo del '+(+homeYear-1):partial?' sugli stessi giorni':' sul mese prima'):fn===income?'Studio '+fmt(earned(a)):fn===spend?(db.rate?hours(v)+' di lavoro':'Spese al netto dei rimborsi'):income(a)?pct(v,income(a))+' delle entrate':'Entrate meno uscite'
+ return visualButton(label+' · '+fmt(v),'<span class="badge '+c+'">'+'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(c==='green'?'M19 5L5 19M5 8V19H16':c==='orange'?'M5 19L19 5M8 5H19V16':'M3 16L10 9L15 14L21 6M15 6H21V12')+'"/></svg></span>'+small(label)+'<b class="'+tone(fn===spend?-v:v)+'">'+(fn===net?signed(v):fmt(v))+'</b>'+small(info),()=>drill(a.filter(x=>fn===net||fn([x]))),'figure '+tone(fn===spend?-v:v)+'Card')
  }).join('')+'</div>'
 }
 function spendingRing(a){
  let groups=buckets(a).filter(x=>x[1]>0),total=sum(groups,x=>x[1])
- if(!total)return panel('Dove spendi',small('Nessuna spesa positiva nel periodo selezionato.'))
+ if(!total)return panel('Dove spendi · '+(homeAnnual?homeYear:monthName(m)),small('Nessuna spesa positiva nel periodo selezionato.'))
  let items=groups.slice(0,5).map(([k,v])=>[k,v,[k]])
  if(groups.length>5)items.push(['Altre voci',sum(groups.slice(5),x=>x[1]),groups.slice(5).map(x=>x[0])])
  let acc=0,arcs='',legend=''
@@ -230,15 +251,19 @@ function spendingRing(a){
  let portion=v/total*100,col=palette[i],gap=Math.min(portion*.08,items.length===1?0:.65)
  arcs+='<circle cx="60" cy="60" r="49" pathLength="100" stroke="'+col+'" stroke-dasharray="'+(portion-gap)+' '+(100-portion+gap)+'" stroke-dashoffset="'+(-acc)+'"/>'
  acc+=portion
- legend+=visualButton(k+' '+fmt(v),dot(col)+'<span>'+esc(k)+'</span>'+small(pct(v,total))+'<b>'+fmt(v)+'</b>',()=>drill(a.filter(x=>cost(x)&&keys.includes(group(x.c)))),'category')
+ legend+=visualButton(k+' '+fmt(v),dot(col)+'<span>'+esc(k)+'</span>'+small(pct(v,total))+'<b class=neg>'+fmt(v)+'</b>',()=>drill(a.filter(x=>cost(x)&&keys.includes(group(x.c)))),'category')
  })
- return panel('Dove spendi','<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-width="16">'+arcs+'</svg><div>'+small('Uscite')+'<b>'+fmt(total)+'</b></div></div>'+legend+(total!==spend(a)?small('Escluse le categorie con rimborsi netti.'):''))
+ return panel('Dove spendi · '+(homeAnnual?homeYear:monthName(m)),'<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-width="16">'+arcs+'</svg><div>'+small('Uscite')+'<b class=neg>'+fmt(total)+'</b></div></div>'+legend+(total!==spend(a)?small('Escluse le categorie con rimborsi netti.'):''))
 }
 function flowsPanel(){
- let dataset=flows(),data=Array.from({length:graphSpan},(_,i)=>{let k=shift(m,i+1-graphSpan),a=period(k,dataset);return {k,a,v:income(a),w:spend(a),s:net(a)}})
+ const lastMonth=homeAnnual?(homeYear===today.slice(0,4)?today.slice(0,7):homeYear+'-12'):m
+ let span=homeAnnual?+lastMonth.slice(-2):graphSpan
+ let dataset=flows(),data=Array.from({length:span},(_,i)=>{let k=shift(lastMonth,i+1-span),a=period(k,dataset);return {k,a,v:income(a),w:spend(a),s:net(a)}})
  let controls='<header><h2>Andamento</h2><div class="switch">'+[6,12].map(n=>button(n+' mesi',()=>{graphSpan=n;render()},graphSpan===n?'chosen':'')).join('')+'</div></header>'
- let tabs=tools(button('Entrate e uscite',()=>{graphMode=0;render()},graphMode?'plain':'chosen')+button('Risparmio',()=>{graphMode=1;render()},graphMode?'chosen':'plain'))
- return '<section>'+controls+tabs+plot(data,graphMode)+small('Seleziona un mese per aprire i movimenti. Trattino = nessun dato.')+'</section>'
+ if(homeAnnual)controls='<header><h2>Andamento '+homeYear+'</h2></header>'
+ if(graphMode===2){let running=0;for(let item of data){running+=item.s;item.s=running}}
+ let tabs=tools(button('Entrate e uscite',()=>{graphMode=0;render()},graphMode?'plain':'chosen')+button('Saldo mensile',()=>{graphMode=1;render()},graphMode===1?'chosen':'plain')+(homeAnnual?button('Cumulato',()=>{graphMode=2;render()},graphMode===2?'chosen':'plain'):''))
+ return '<section>'+controls+tabs+plot(data,graphMode)+small(graphMode===2?'Tocca un punto per vedere i movimenti da gennaio a quel mese.':'Seleziona un mese per aprire i movimenti. Trattino = nessun dato.')+'</section>'
 }
 function plot(data,mode){
  const vals=data.flatMap(x=>mode?[x.s]:[x.v,x.w]),max=Math.max(100,...vals),min=Math.min(0,...vals)
@@ -247,19 +272,19 @@ function plot(data,mode){
  let hi=Math.ceil(max/step)*step,lo=Math.floor(min/step)*step,y=v=>100*(hi-v)/(hi-lo),axis='',points='',columns='',last=null
  for(let v=lo;v<=hi;v+=step)axis+='<div class="tick '+(v===0?'zero':'')+'" style="top:'+y(v)+'%"><span>'+esc((v/100).toLocaleString('it-IT',{notation:'compact'}))+'</span></div>'
  data.forEach(({k,a,v,w,s},i)=>{
- let x=100*(i+.5)/data.length,t=monthName(k)+' · '+(a.length?(mode?'Risparmio '+fmt(s):'Entrate '+fmt(v)+' · Uscite '+fmt(w)):'Nessun dato')
- if(mode&&a.length){if(last!==null)points+='<line x1="'+last[0]+'%" y1="'+last[1]+'%" x2="'+x+'%" y2="'+y(s)+'%" stroke="var(--blue)" stroke-width="2.6"/>';last=[x,y(s)]}else last=null
+ let x=100*(i+.5)/data.length,t=monthName(k)+' · '+(a.length?(mode?(mode===2?'Saldo cumulato ':'Saldo ')+signed(s):'Entrate '+fmt(v)+' · Uscite '+fmt(w)):'Nessun dato')
+ if(mode&&a.length){if(last!==null)points+='<line x1="'+last[0]+'%" y1="'+last[1]+'%" x2="'+x+'%" y2="'+y(s)+'%" stroke="'+(s>=0&&last[1]<=y(0)?'var(--gain)':s<0&&last[1]>y(0)?'var(--loss)':'var(--m)')+'" stroke-width="2.6"/>';last=[x,y(s)]}else last=null
  const rect=(v,c,off)=>'<span style="left:'+off+'%;top:'+Math.min(y(v),y(0))+'%;height:'+Math.abs(y(v)-y(0))+'%;background:'+c+'"></span>'
  let label=months[+k.slice(-2)-1]+(k===today.slice(0,7)&&today<end(k)?'*':'')
- columns+=visualButton(t,(a.length?mode?'<em style="top:'+y(s)+'%"></em>':rect(v,'#0aa68b',20)+rect(w,'#ef9956',53):'<strong>–</strong>')+'<small>'+label+'</small>',()=>{if(a.length)drill(a);else note('Nessun movimento per '+monthName(k))},'column').replace('<button ','<button onfocus="this.parentNode.nextElementSibling.textContent=this.title" onmouseenter="this.parentNode.nextElementSibling.textContent=this.title" ')
+ columns+=visualButton(t,(a.length?mode?'<em style="background:'+(s>0?'var(--gain)':s<0?'var(--loss)':'var(--m)')+';top:'+y(s)+'%"></em>':rect(v,'var(--gain)',20)+rect(w,'var(--loss)',53):'<strong>–</strong>')+'<small>'+label+'</small>',()=>{if(a.length)drill(mode===2?data.slice(0,i+1).flatMap(z=>z.a):a);else note('Nessun movimento per '+monthName(k))},'column').replace('<button ','<button onfocus="this.parentNode.nextElementSibling.textContent=this.title" onmouseenter="this.parentNode.nextElementSibling.textContent=this.title" ')
  })
- return '<div class="keys">'+(mode?dot('var(--blue)')+'Risparmio mensile':dot('#0aa68b')+'Entrate '+dot('#ef9956')+'Uscite')+' · €</div><div class="plot '+(data.length>6?'dense':'')+'">'+axis+'<svg aria-hidden="true">'+points+'</svg>'+columns+'</div><div class="readout">'+esc(monthName(data[0].k)+' – '+monthName(data.at(-1).k))+'</div>'+(data.some(x=>x.k===today.slice(0,7)&&today<end(x.k))?small('* Mese in corso, fino al '+it(today)):'')
+ return '<div class="keys">'+(mode?dot('var(--gain)')+'Positivo '+dot('var(--loss)')+'Negativo'+(mode===2?' · da gennaio':''):dot('var(--gain)')+'Entrate '+dot('var(--loss)')+'Uscite')+' · €</div><div class="plot '+(data.length>6?'dense':'')+'">'+axis+'<svg aria-hidden="true">'+points+'</svg>'+columns+'</div><div class="readout">'+esc(monthName(data[0].k)+' – '+monthName(data.at(-1).k))+'</div>'+(data.some(x=>x.k===today.slice(0,7)&&today<end(x.k))?small('* Mese in corso, fino al '+it(today)):'')
 }
 function analysisVisual(a){
  let keys=[...new Set(a.map(x=>x.d.slice(0,7)))].sort()
  let b=buckets(a).filter(x=>x[1]>0).slice(0,6)
  let chart=keys.length>1?plot(keys.slice(-12).map(k=>{let rows=period(k,a);return {k,a:rows,s:net(rows)}}),1):''
- let ranked=b.map(([k,v],i)=>visualButton(k+' '+fmt(v),'<span>'+esc(k)+'</span><b>'+fmt(v)+'</b><i style="width:'+100*v/b[0][1]+'%;background:'+palette[i]+'"></i>',()=>drill(a.filter(x=>group(x.c)===k&&cost(x))),'rank')).join('')
+ let ranked=b.map(([k,v],i)=>visualButton(k+' '+fmt(v),'<span>'+esc(k)+'</span><b class=neg>'+fmt(v)+'</b><i style="width:'+100*v/b[0][1]+'%;background:'+palette[i]+'"></i>',()=>drill(a.filter(x=>group(x.c)===k&&cost(x))),'rank')).join('')
  return '<div class="pair">'+panel('Principali uscite',ranked||small('Nessuna uscita'))+(chart?panel('Risparmio per mese',chart+small('Ultimi 12 mesi con movimenti nella selezione.')):panel('Fonti di entrata',breakdown(a,c=>c,inc)))+'</div>'
 }
 function cashHero(y){
@@ -269,11 +294,12 @@ function cashHero(y){
  return '<section class="hero cash">'+left+right+'</section><div class="subnav">'+button('↻ Spese ricorrenti',recurringDialog)+button('Attività ASD',()=>{page=5;studioOpen=true;render();scrollTo(0,0)})+button('Conti e fondi',()=>jump(4))+button('Personalizza',widgets,'plain')+'</div>'
 }
 function dashboard(){
-let a=period(m),y=period(year()),prev=period(shift(m,-1)),budget=sum(db.bud,b=>b.b),used=spend(a.filter(x=>db.bud.some(b=>b.n===group(x.c)))),w={
+const yr=homeAnnual?homeYear:year(),stop=yr===today.slice(0,4)?today:yr+'-12-31'
+let y=range(flows(),yr+'-01-01',stop),a=homeAnnual?y:period(m),prev=homeAnnual?range(flows(),(+yr-1)+'-01-01',(+yr-1)+stop.slice(4)):period(shift(m,-1)),budget=sum(db.bud,b=>homeAnnual?(b.annual??b.b*12):b.b),used=spend(a.filter(x=>db.bud.some(b=>b.n===group(x.c)))),w={
 Flussi:()=>'<div class=pair>'+flowsPanel()+spendingRing(a)+'</div>',
-Sintesi:()=>panel('Dentro il mese',line('Studio · incassi attribuiti',fmt(earned(a)))+line('Entrate da dettagliare',fmt(income(a.filter(x=>x.virtual))))+line('Uscite da dettagliare',fmt(spend(a.filter(x=>x.virtual))))+line('Regali ricevuti',fmt(gifts(a)))+line('Costi professionali',fmt(business(a)))+line('Spese personali classificate',fmt(personal(a.filter(x=>!x.virtual&&x.c!==other))))+line('F24 registrati',fmt(fees(a)))+line('Budget mensile residuo',fmt(budget-used),'Solo categorie con budget')+bar(used,budget)+line('Patrimonio stimato oggi',known()?fmt(worth()):'Da completare')+line('Fondo fiscale',fmt(db.fund||0))+db.goals.map(x=>line(x.n,fmt(x.b),pct(x.b,x.target))).join('')),
-Segnali:()=>panel('Da tenere d’occhio',insights(m)),Scadenze:()=>db.plans.length?panel('In programma',upcoming()):'',Recenti:()=>panel('Ultime operazioni',list([...a].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5))+button('Vedi tutte',()=>drill(a),'plain'))}
-return (!db.rows.length?panel('Parti dai tuoi dati',tools(button('Ripristina JSON',()=>pick(true),'cta')+button('Importa CSV',()=>pick(false))+button('Apri demo',()=>{location.hash='demo';location.reload()}))):'')+cashHero(y)+'<div class=titleline><b>'+monthName(m)+'</b>'+small('Risparmio '+year()+' · '+fmt(net(y)))+'</div>'+figures(a,prev,m===today.slice(0,7)&&today<end(m))+db.widgets.filter(k=>!db.hidden.includes(k)).map(k=>w[k]()).join('')}
+Sintesi:()=>panel(homeAnnual?'Riepilogo '+yr:'Dentro il mese',line('Studio · incassi attribuiti',fmt(earned(a)))+line('Entrate da dettagliare',fmt(income(a.filter(x=>x.virtual))))+line('Uscite da dettagliare',fmt(spend(a.filter(x=>x.virtual))))+line('Regali ricevuti',fmt(gifts(a)))+line('Costi professionali',fmt(business(a)))+line('Spese personali classificate',fmt(personal(a.filter(x=>!x.virtual&&x.c!==other))))+line('F24 registrati',fmt(fees(a)))+line(homeAnnual?'Budget annuo residuo':'Budget mensile residuo',fmt(budget-used),'Solo categorie con budget')+bar(used,budget)+line('Patrimonio stimato oggi',known()?fmt(worth()):'Da completare')+line('Fondo fiscale',fmt(db.fund||0))+db.goals.map(x=>line(x.n,fmt(x.b),pct(x.b,x.target))).join('')),
+Segnali:()=>homeAnnual?panel('Bilancio '+yr,line('Tasso di risparmio',pct(net(y),income(y)))+line('Mesi con movimenti',new Set(y.map(x=>x.d.slice(0,7))).size)+line('Ultimo movimento',it(y.map(x=>x.d).sort().at(-1)||'—'))):panel('Da tenere d’occhio',insights(m)),Scadenze:()=>db.plans.length?panel('In programma',upcoming()):'',Recenti:()=>panel('Ultime operazioni',list([...a].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5))+button('Vedi tutte',()=>drill(a),'plain'))}
+return (!db.rows.length?panel('Parti dai tuoi dati',tools(button('Ripristina JSON',()=>pick(true),'cta')+button('Importa CSV',()=>pick(false))+button('Apri demo',()=>{location.hash='demo';location.reload()}))):'')+cashHero(y)+homeSwitch()+figures(a,prev,!homeAnnual&&m===today.slice(0,7)&&today<end(m),homeAnnual?'anno':'mese')+'<div class="overview">'+(homeAnnual?'Tasso di risparmio '+pct(net(a),income(a)):'Saldo '+yr+' <b class="'+tone(net(y))+'">'+signed(net(y))+'</b>')+' · Ultima operazione '+it(a.map(x=>x.d).sort().at(-1)||'—')+'</div>'+db.widgets.filter(k=>!db.hidden.includes(k)).map(k=>w[k]()).join('')}
 function widgets(){modal('Home',db.widgets.map((k,i)=>line(k,db.hidden.includes(k)?'Nascosto':'Visibile', '',()=>{db.hidden=db.hidden.includes(k)?db.hidden.filter(t=>t!==k):[...db.hidden,k];save()})+(i?button('↑ Sposta in alto',()=>{db.widgets.splice(i,1);db.widgets.splice(i-1,0,k);save()},'plain'):'')).join('')+small('Tocca il nome per nascondere o mostrare.'))}
 function movements(){
 let a=[...db.rows,...filter.virtual||[]].filter(x=>(!filter.ids||filter.ids.includes(x.id))&&(!filter.l||x.d>=filter.l)&&(!filter.h||x.d<=filter.h)&&(!filter.q||x.q)&&(!filter.a||[x.a,x.z].includes(filter.a))&&(!filter.c||x.c===filter.c)&&(!filter.t||x.t===filter.t)&&(!filter.s||[x.c,x.n,x.desc,x.tag,x.kind,x.need,x.v/100,x.o?.Categoria].join(' ').toLowerCase().includes(filter.s.toLowerCase()))).sort((a,b)=>b.d.localeCompare(a.d))
@@ -454,7 +480,7 @@ function render(){
 actions=[];document.body.classList.toggle('dark',!!db.dark)
 $('nav').innerHTML='<strong><svg width=32 height=34 viewBox="0 0 32 34"><path fill="#66ecc4" d="M3 4H29L25 10H18V22Q18 32 3 30L6 24Q12 25 12 20V10H0ZM21 14H29L26 20H21Z"/></svg> JURI FINANCE</strong>'+pages.map((p,i)=>'<button class="'+(page===i?'active':'')+'" onclick="jump('+i+')"><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round><path d="'+icons[i]+'"/></svg>'+p+'</button>').join('')
 let snap=db.snapshot,base=snap?range(actual(),snap.d.slice(0,7)+'-01',snap.d):[]
-$('view').innerHTML='<strong class=mobile>JURI FINANCE</strong><header><h1>'+(page===0?'Panoramica':pages[page])+'</h1>'+tools((![1,6].includes(page)&&!(page===5&&studioOpen)?'<input aria-label="Mese" type=month value="'+m+'" onchange="if(this.value){m=this.value;from=to=\'\';render()}">':'')+button('＋ Movimento',()=>edit(),'cta add'))+'</header>'+(db.demo?small('DEMO · dati simulati · esci da Dati'):'')+(snap&&[0,2,4,5].includes(page)&&(residual().length||income(base)>snap.in||spend(base)>snap.out)?small('Saldi ancorati al '+it(snap.d)+'. '+(income(base)>snap.in||spend(base)>snap.out?'⚠ Dettagli oltre il riepilogo, controlla i doppioni.':residual().length?'Dicembre '+snap.d.slice(0,4)+' include totali da dettagliare.':'Riepilogo coperto.')):'')+(free()<0&&known()?small('⚠ Fondi superiori alla liquidità'):'')+[dashboard,movements,analysis,budget,wealth,plans,dataPage][page]()+'<footer>I tuoi soldi. Il tuo tempo. Le tue scelte.</footer>'
+$('view').innerHTML='<strong class=mobile>JURI FINANCE</strong><header><h1>'+(page===0?'Panoramica':pages[page])+'</h1>'+tools((page===0&&homeAnnual?homeYears():![1,6].includes(page)&&!(page===5&&studioOpen)?'<input aria-label="Mese" type=month value="'+m+'" onchange="if(this.value){m=this.value;from=to=\'\';render()}">':'')+button('＋ Movimento',()=>edit(),'cta add'))+'</header>'+(db.demo?small('DEMO · dati simulati · esci da Dati'):'')+(snap&&[0,2,4,5].includes(page)&&(residual().length||income(base)>snap.in||spend(base)>snap.out)?small('Saldi ancorati al '+it(snap.d)+'. '+(income(base)>snap.in||spend(base)>snap.out?'⚠ Dettagli oltre il riepilogo, controlla i doppioni.':residual().length?'Dicembre '+snap.d.slice(0,4)+' include totali da dettagliare.':'Riepilogo coperto.')):'')+(free()<0&&known()?small('⚠ Fondi superiori alla liquidità'):'')+[dashboard,movements,analysis,budget,wealth,plans,dataPage][page]()+'<footer>I tuoi soldi. Il tuo tempo. Le tue scelte.</footer>'
 if(page===2)for(let section of $('view').querySelectorAll('main > section')){
  const h=section.querySelector('h2')
  if(!h)continue
