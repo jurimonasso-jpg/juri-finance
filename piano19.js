@@ -4,8 +4,8 @@ function taxExtras19(events){
  if(!r.ok||events.some(e=>e.tax&&e.d.startsWith(String(r.y))))return []
  return taxEvents18(r).filter(x=>!events.some(e=>e.tax&&e.d.slice(0,7)===x.d.slice(0,7)))
 }
-function model19({price=0,date='',drop=0,monthsDown=0,buffer=0,ordinary=0,receipts=0,withTax=false}={}){
- const events=scheduled19(),now=today.slice(0,7),last=addDays(today,365),dec=today.slice(0,4)+'-12-31'
+function model19({price=0,date='',drop=0,monthsDown=0,buffer=0,ordinary=0,receipts=0,withTax=false}={},stream){
+ const events=stream??scheduled19(),now=today.slice(0,7),last=addDays(today,365),dec=today.slice(0,4)+'-12-31'
  if(withTax)for(const e of taxExtras19(events))events.push({...e,tax:true,expense:-e.v,title:'F24 simulato'})
  const buckets=new Map(),start=liquid(),goals=reserved()-(db.fund||0)
  for(let i=1;i<=365;i++){

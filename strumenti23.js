@@ -146,3 +146,118 @@ function compare24(copy){
  modal(copy?'Duplica scenario':'Confronta scenari',picker('base24',copy?'Scenario da copiare':'A · Riferimento',0)+(copy?small('Salva la nuova versione con un nome diverso. Lo scenario originale resta invariato.'):picker('variant24','B · Alternativa',list.length-1)+'<div id="diff24" aria-live="polite"></div>'),copy?()=>{const s=list[+$('base24').value];$('box').close();editBusiness23(s,true)}:undefined,'Crea copia')
  if(!copy){$('base24').onchange=$('variant24').onchange=update;update()}
 }
+
+// Importi in centesimi. I mesi senza alcun movimento reale non fanno da denominatore.
+function history25(rows=flows(),now=today.slice(0,7)){
+ const first=shift(now,-24),real=rows.filter(x=>!x.virtual),past=real.filter(x=>x.d>=first+'-01'&&x.d<now+'-01')
+ const keys=[...new Set(past.map(x=>x.d.slice(0,7)))].sort(),n=keys.length
+ const current=period(now,real),by=a=>new Map(buckets(a,c=>c)),totals=by(past),paid=by(current)
+ const averages=new Map([...totals].map(([c,v])=>[c,Math.round(v/n)]))
+ const receipts=keys.map(k=>earned(period(k,past))).sort((a,b)=>a-b)
+ return {now,n,keys,first,current,paid,averages,receipts,past}
+}
+function plan25(rate=db.rate20??85){
+ const events=scheduled19(rate)
+ for(const x of taxExtras19(events))events.push({...x,tax:true,expense:-x.v,title:tax})
+ return events
+}
+function allowance25(h,events){
+ const month=events.filter(e=>e.d.startsWith(h.now)&&e.v<0),planned=new Map()
+ for(const e of month)if(e.expense>0)planned.set(e.title,(planned.get(e.title)||0)+e.expense)
+ const due=-sum(month,e=>e.v),cover=Math.min(db.fund||0,-sum(month.filter(e=>e.tax),e=>e.v))
+ const saving=Math.max(db.target||0,sum(db.goals,x=>Math.min(x.monthly||0,Math.max(0,x.target-x.b))))
+ const margin=Math.min(free()+cover,net(h.current)-saving)-due
+ const rows=[...new Set([...h.averages.keys(),...h.paid.keys(),...planned.keys()])].map(c=>{
+ const avg=h.averages.get(c)||0,paid=h.paid.get(c)||0,due=planned.get(c)||0
+ const left=Math.max(0,avg-paid-due)
+ return {c,avg,paid,due,left}
+ }).sort((a,b)=>b.avg-a.avg||b.paid-a.paid)
+ const room=sum(rows,x=>x.c===tax?0:x.left),cap=Math.min(room,Math.max(0,margin))
+ const days=+end(h.now).slice(-2)-Number(today.slice(-2))+1
+ for(const x of rows)x.share=x.c===tax||!room?0:Math.floor(x.left*cap/room)
+ return {rows,margin,cap,daily:Math.floor(cap/days),days,due,cover,saving,room}
+}
+function guide25(full){
+ const h=history25(),a=allowance25(h,plan25()),ok=h.n&&liquidKnown()
+ const title='Quanto posso spendere oggi?'
+ const pending=db.plans.filter(x=>x.t==='Uscita'&&x.d<=today)
+ const intro=small(monthName(h.now)+' · '+h.n+'/24 mesi con movimenti · dati al '+it(today))
+ if(!ok)return panel(title,intro+small(h.n?'Completa i saldi dei conti liquidi.':'Serve almeno un mese concluso con movimenti.'))
+ function breakdown(){
+ const rows=a.rows.map(x=>{
+ const detail=()=>drill([...h.past,...h.current].filter(t=>t.c===x.c&&cost(t)))
+ return '<div class="tier23">'+line(x.c,fmt(x.avg),'Media mensile netta dei rimborsi',detail)+
+ meter17(x.paid+x.due,x.avg,x.paid+x.due>x.avg?'loss':'gain')+
+ line('Già speso',fmt(x.paid))+(x.due?line('In programma',fmt(x.due)):'')+
+ (x.c===tax?small('F24 gestiti separatamente nel piano fiscale.'):line('Residuo sulla media',signed(x.avg-x.paid-x.due))+line('Quota suggerita',fmt(x.share),'Da oggi a fine mese'))+'</div>'
+ }).join('')
+ modal('Spesa per categoria',intro+small(monthName(h.first)+' – '+monthName(shift(h.now,-1))+'. I mesi con altri movimenti contano anche quando la voce è a zero. Esclusi mesi vuoti, trasferimenti e rettifiche. Tocca una voce per vedere le operazioni.')+
+ line('Liquidità libera',fmt(free()),'Al netto di fondi e obiettivi già accantonati')+
+ line('Saldo del mese',fmt(net(h.current)),'Solo movimenti effettivi')+line('Risparmio previsto',fmt(a.saving),'Il maggiore fra obiettivo mensile e versamenti previsti sugli obiettivi')+
+ line('Uscite in programma',fmt(a.due),'Da domani a fine mese · '+fmt(a.cover)+' coperti dal fondo F24')+
+ line('Residui positivi',fmt(a.room),'Esclusi F24')+
+ line('Margine ripartito',fmt(a.cap),'Le quote si riducono in proporzione al residuo di ogni voce, senza contare incassi futuri.')+
+ input('search25','Cerca categoria','','search','placeholder="Es. alimentazione"')+'<div id="rows25">'+rows+'</div>'+small(''))
+ $('search25').oninput=e=>{
+ const query=e.target.value.toLocaleLowerCase('it').trim()
+ Array.from($('rows25').children).forEach((el,i)=>el.hidden=!a.rows[i].c.toLocaleLowerCase('it').includes(query))
+ }
+ }
+ return panel(title,intro+'<div class="score23">'+small('Ritmo giornaliero suggerito · oggi incluso')+'<strong>'+fmt(a.daily)+'</strong>'+small(fmt(a.cap)+' per i prossimi '+a.days+' giorni oltre alle uscite programmate')+'</div>'+
+ (pending.length?line('Da verificare',fmt(spend(pending)),'Scadenze di oggi o arretrate escluse. Registrale per aggiornare il margine.',()=>modal('Scadenze da verificare',upcoming(pending))):'')+
+ (a.margin<0?small('Mancano '+fmt(-a.margin)+' per coprire impegni e risparmio con i fondi e gli incassi attuali.'):'')+
+ (full?a.rows.filter(x=>x.share).sort((a,b)=>b.share-a.share).slice(0,3).map(x=>line(x.c,fmt(x.share),'Quota residua · media '+fmt(x.avg))).join(''):'')+
+ tools(button('Tutte le categorie',breakdown,'cta')))
+}
+function scenario25(h,rate,q){
+ const events=plan25(rate),last=addDays(today,365)
+ const use=!!(db.use20&&db.gym20),incomes=h.receipts
+ const mean=h.n?Math.round(sum(incomes)/h.n):0
+ const incomeRef=!h.n?0:q===.5?mean:q<.5?Math.min(mean,incomes[Math.floor((h.n-1)*q)]):Math.max(mean,incomes[Math.ceil((h.n-1)*q)])
+ for(let k=h.now;k<=last.slice(0,7);k=shift(k,1)){
+ const start=k===h.now?addDays(today,1):k+'-01',stop=end(k)>last?last:end(k)
+ if(start>stop)continue
+ const fraction=Number(stop.slice(-2))/Number(end(k).slice(-2)),month=events.filter(e=>e.d.startsWith(k))
+ const planned=new Map()
+ for(const e of month)if(e.expense>0)planned.set(e.title,(planned.get(e.title)||0)+e.expense)
+ let extra=0
+ for(const [c,avg] of h.averages){
+ if(c===tax||avg<=0)continue
+ const done=k===h.now?h.paid.get(c)||0:0
+ extra+=Math.max(0,Math.round(avg*fraction)-done-(planned.get(c)||0))
+ }
+ if(extra)events.push({d:start,v:-extra,expense:extra,title:'Residuo medie per categoria'})
+ if(!use){
+ const done=k===h.now?earned(h.current):0
+ const more=Math.round(incomeRef*fraction)-done-sum(month,e=>e.income&&e.title===pro?e.v:0)
+ if(more>0)events.push({d:stop,v:more,income:true,title:'Stima storica studio'})
+ }
+ }
+ return {...model19({},events),incomeRef}
+}
+function outlook25(){
+ const h=history25(),rate=db.rate20??85,use=!!(db.use20&&db.gym20)
+ const last=addDays(today,365),events=db.gym20?project20(db.gym20,rate,last).events:[]
+ const renewal=sum(events,e=>e.renew?e.v:0),fixed=sum(events,e=>e.renew?0:e.v)
+ const byMonth=new Map()
+ for(const e of events)if(e.renew){const k=e.d.slice(0,7);byMonth.set(k,(byMonth.get(k)||0)+e.v)}
+ const peak=[...byMonth].sort((a,b)=>b[1]-a[1])[0]
+ const exposure=db.gym20?'<h3>Dipendenza dai rinnovi</h3>'+small('Studio · prossimi 365 giorni · '+rate+'% di rinnovi ipotizzati. Solo rate e rinnovi lordi modellabili, esclusi i pacchetti e le rate deselezionate.')+
+ line('Quota legata ai rinnovi',pct(renewal,renewal+fixed))+meter17(renewal,renewal+fixed,'loss')+
+ line('Rate contrattuali stimate',fmt(fixed))+line('Rinnovi ponderati',fmt(renewal))+
+ (peak?line('Mese più esposto',fmt(peak[1]),monthName(peak[0]),()=>month20(peak[0])):'')+
+ (!use?small('Rinnovi in anteprima, esclusi dalle curve. Per includerli seleziona “Usa nella liquidità”.'):''):small('Per misurare la dipendenza dai rinnovi servono i contratti importati.')
+ if(!liquidKnown()||!h.n)return panel('Scenari di liquidità',small('Completa i saldi e lo storico per il confronto.')+exposure)
+ const data=[[0,.25,'Pessimista','#bd4056'],[rate,.5,'Centrale','#6652be'],[100,.75,'Ottimista','#08775e']].map(([r,q,name,color])=>({...scenario25(h,r,q),r,name,color}))
+ const all=data.flatMap(x=>x.points.map(y=>y.b)),lo=Math.min(...all),span=Math.max(...all)-lo||1
+ const plot=small('Minimo e massimo tra i punti · '+fmt(lo)+' / '+fmt(Math.max(...all)))+'<svg role="img" aria-label="Liquidità prevista da oggi a 365 giorni" viewBox="0 0 320 128" style="width:100%;max-height:200px">'+[10,55,100].map(y=>'<path stroke="#e1e5ef" d="M8 '+y+'h304"/>').join('')+data.map(s=>'<polyline fill="none" stroke="'+s.color+'" stroke-width="3" stroke-linejoin="round" points="'+s.points.map(p=>(8+p.days*304/365)+','+(100-90*(p.b-lo)/span)).join(' ')+'"/>').join('')+'<g font-size="10" fill="#536074"><text x="8" y="120">Oggi</text><text x="148" y="120">180 gg</text><text x="278" y="120">365 gg</text></g></svg>'
+ function values(days){
+ return data.map(s=>'<div class="row"><div><b style="color:'+s.color+'">'+s.name+'</b>'+small(use?s.r+'% rinnovi':fmt(s.incomeRef)+'/mese studio')+'</div><b>'+fmt(s.points.find(p=>p.days===days).b)+'</b></div>').join('')+
+ (use?line('Effetto dei rinnovi',signed(data[1].points.find(p=>p.days===days).b-data[0].points.find(p=>p.days===days).b),'Centrale rispetto a zero rinnovi, al netto delle rate già programmate'):'')
+ }
+ return panel('Scenari di liquidità',small('Saldo liquido stimato · '+h.n+'/24 mesi di storico')+plot+
+ '<div class="tools" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px">'+[30,60,90,180,365].map(d=>button(d+' gg',()=>{$('horizon25').innerHTML=values(d);$('horizon25').previousElementSibling.querySelectorAll('button').forEach(b=>b.classList.toggle('cta',b.textContent===d+' gg'))},d===365?'cta':'').replace('<button ','<button style="padding:8px 1px;font-size:12px;min-width:0" ')).join('')+'</div>'+
+ '<div id="horizon25" aria-live="polite">'+values(365)+'</div>'+
+ '<details><summary>Come leggere le stime</summary>'+small('I tre scenari mantengono le stesse uscite. Per ogni voce aggiungiamo solo la parte della media non coperta da spese registrate o in programma. Gli F24 seguono il piano disponibile. Le spese stimate sono anticipate a inizio periodo. I fondi restano inclusi nella liquidità totale.')+
+ small(use?'Cambiano solo i rinnovi degli abbonamenti. La percentuale centrale è quella impostata nello studio, non un tasso osservato.':'Gli incassi studio seguono la media dei mesi disponibili nello scenario centrale. Per gli estremi usiamo i quartili basso e alto, mantenendo la media fra i due. Incassi stimati a fine periodo. Le altre entrate contano solo se programmate.')+'</details>'+exposure)
+}

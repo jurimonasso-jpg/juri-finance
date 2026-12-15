@@ -64,11 +64,11 @@ function project20(snap=db.gym20,rate=db.rate20??85,last=end(shift(today.slice(0
  }
  return {...stats,events:events.filter(e=>!db.excluded20?.includes(e.key)),all:events,packs,contractDates}
 }
-function studioEvents20(events){
+function studioEvents20(events,rate=db.rate20??85){
  if(!db.gym20||!db.use20)return
  const manual=new Map()
  for(const e of events)if(e.income&&e.title===pro)manual.set(e.d.slice(0,7),(manual.get(e.d.slice(0,7))||0)+e.v)
- for(const x of project20(db.gym20,db.rate20??85,addDays(today,365)).events.sort((a,b)=>a.d.localeCompare(b.d))){
+ for(const x of project20(db.gym20,rate,addDays(today,365)).events.sort((a,b)=>a.d.localeCompare(b.d))){
  const k=x.d.slice(0,7),overlap=Math.min(x.v,manual.get(k)||0)
  manual.set(k,(manual.get(k)||0)-overlap)
  if(x.v>overlap)events.push({...x,v:x.v-overlap})
