@@ -30,6 +30,18 @@ body.dark{--g:#57dfa0;--r:#ff8792;--gain:#39ce89;--loss:#fb697c;--bg:#0b1c25;--m
  .pageTitle{display:flex;align-items:center;gap:10px}.goBack{display:grid;place-items:center;padding:0;width:42px;height:42px;border-radius:50%;color:var(--g);flex:none}.goBack:hover{background:var(--line)}
 @media(max-width:540px){main>header:has(.goBack){display:block}main>header:has(.goBack) .tools{display:flex;justify-content:flex-end;flex-wrap:nowrap}main>header:has(.goBack) .tools .add{position:static;white-space:nowrap}main>header:has(.goBack) .tools input,main>header:has(.goBack) .tools select{width:auto;min-width:0;flex:1}.pageTitle h1{margin:0}.pageTitle{margin:8px 0}}
 @media print{.goBack{display:none}}
+body{--bg:#f7f8fa;--t:#1d2332;--m:#626b7e;--line:#e7e9ef;--g:#087954;--r:#bd3449;--gain:#21B98C;--loss:#E56371;--violet:#9D90EB;--sun:#FFB35E;--sky:#75B9ED;--rose:#F18D9E;--aqua:#55CDB3;--purple:#6154ae;--amber:#985309;--azure:#1b679d;--blue:var(--azure);font:14px/1.48 'Inter','Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body.dark{--purple:#c3b9ff;--amber:#ffca88;--azure:#8acbff;--g:#60e5b7;--r:#ff98a2;--p:#192433;--bg:#101926;--t:#f4f6fd;--m:#b7c3d6;--line:#2c394b}
+aside{background:var(--p);border-right:1px solid var(--line);color:var(--t);width:218px;padding:27px 14px}aside strong{letter-spacing:.5px;font-weight:800}aside strong path{fill:var(--gain)}aside button{color:var(--m);font-weight:550;gap:14px;margin:6px 0;padding:14px;border-radius:16px}aside button:hover,aside .active{color:var(--g);background:color-mix(in srgb,var(--gain) 13%,var(--p))}aside .active svg{stroke-width:2.4}
+main{margin-left:218px;max-width:1510px;padding:20px clamp(20px,3vw,56px) 70px}main>header{min-height:60px}h1,h2,h3,.metric,b{letter-spacing:-.025em}h2{font-size:19px}section,.figure,.bills,dialog{border-radius:23px;border:1px solid var(--line);box-shadow:0 3px 8px #132a4803}button,select,input{border-radius:13px;font-size:14px}button{font-weight:600}button.cta,.scope .switch .chosen,.pair .tools .chosen{background:#08775a;color:white;border:0}.cta.add{border-radius:24px;padding:11px 18px}.mobile{font-weight:800}
+.hero,.cash{background:var(--p);color:var(--t);border:1px solid var(--line)}.hero small,.hero button{color:var(--m)}.hero b,.cash .total b{color:var(--g)}.cash:before{display:none}.cash{margin:12px 0;padding:22px 26px;gap:22px}.cash big{font-weight:720;letter-spacing:-.045em}.wallet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0;border:0;background:none}.wallet .balance,.wallet .balance:last-child{background:color-mix(in srgb,var(--sky) 16%,var(--p));border:none;display:block;padding:15px;border-radius:17px;color:var(--azure);text-align:left}.wallet .balance:nth-child(even){color:var(--purple);background:color-mix(in srgb,var(--violet) 16%,var(--p))}.wallet .balance:hover{background:var(--bg)}.wallet .balance b{color:var(--t);white-space:normal;display:inline-block;font-size:18px}.wallet span{float:right;background:none;color:inherit;width:22px;height:22px}.wallet .balance div{margin-bottom:6px}
+.subnav{gap:9px;margin:0 0 16px}.subnav button,.scope button{border-radius:22px;padding:9px 14px}.subnav button{background:var(--p)}.scope{gap:8px;align-items:center;margin:15px 0}.scope .switch{background:var(--p);border:1px solid var(--line);border-radius:24px;flex-wrap:wrap}.scope .switch button{min-width:0;padding:8px 13px}.scope>b{font-size:13px;color:var(--m)}.figures{gap:12px;margin-bottom:16px}.figure{padding:18px;border:0;border-radius:20px}.figure.posCard,.figure.negCard,.figure.neutralCard{background:color-mix(in srgb,var(--tint) 13%,var(--p))}.posCard{--tint:var(--gain)}.negCard{--tint:var(--loss)}.neutralCard{--tint:var(--sky)}.figure>small:first-of-type{color:var(--m);font-weight:600}.figure b{font-size:clamp(20px,2.1vw,30px);font-weight:720}.badge{background:var(--p)!important}.overview{background:var(--p);border-radius:14px;margin:0 0 16px;padding:10px 14px;justify-content:space-between}.overview b{font-size:15px}
+.pair{gap:16px}.pair .category{padding:9px 0}.stamp{display:inline-grid;place-items:center;flex:none;color:var(--ink);background:color-mix(in srgb,var(--paint) 19%,var(--p));border-radius:12px;width:34px;height:34px}.stamp svg{width:19px;height:19px}.ring{width:170px;height:170px}.ring svg{stroke-width:14px}.ring b{font-size:17px}.ring small{font-weight:500}.row{gap:9px}.row .plain{color:var(--t)}.row>div:first-child,.row>.stamp+div{flex:1;min-width:0}.row button{overflow-wrap:anywhere}.row>b,.row>div:last-child{font-variant-numeric:tabular-nums}.row small{line-height:1.35}.readout{color:var(--azure);background:color-mix(in srgb,var(--sky) 12%,var(--p))}.switch button,.pair .tools button{border-radius:16px}progress{accent-color:var(--gain)}.fold[open] section{box-shadow:none}.purple{color:var(--purple)}.orangeText{color:var(--amber)}
+@media(max-width:1050px){.wallet span{display:none}.cash .wallet b{font-size:15px}.cash{padding:17px;gap:12px}.wallet .balance{padding:12px}.figure{padding:14px}}
+@media(max-width:850px){aside{width:100%;padding:5px 4px calc(5px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);box-shadow:0 -4px 20px #1a2c4410}aside button{font-size:11px;gap:4px;padding:9px 0;margin:0;border-radius:15px}main{margin:0;padding:14px 14px 118px}main>header{min-height:44px}section,.figure{border-radius:19px}section{padding:16px}.figures{gap:10px}.wallet .balance{padding:12px}.cash .wallet b{font-size:16px}.subnav button{padding:8px 10px}.mobile{color:var(--g)}h2{font-size:17px}main>header .tools{gap:6px}.goBack{width:36px;height:36px}}
+@media(max-width:720px){.scope .switch{width:100%;display:grid;grid-template-columns:repeat(4,1fr);border-radius:16px}.scope .switch button{padding:9px 2px;font-size:12px;border-radius:12px}.scope>b{width:100%;text-align:center}.scope{margin:11px 0}.cash{gap:13px;margin:9px 0}.wallet span{display:none}.cash .wallet b{font-size:15px}.cash .wallet .balance{font-size:13px}.subnav{display:flex;gap:6px;margin-bottom:8px}.subnav button{flex:1;font-size:12px;padding:9px 4px}.figure b{font-size:20px}.figure{padding:14px}.figures{gap:8px}.overview{font-size:12px;gap:4px}.overview b{font-size:13px}.row small{font-size:12px}.stamp{width:30px;height:30px;border-radius:10px}.ring{width:156px;height:156px}.category b{min-width:65px}.pair .category{font-size:12px;gap:6px}.category small{font-size:11px}.row{gap:6px}}
+@media(max-width:540px){main>header:has(.add){display:flex;flex-wrap:wrap;position:relative}main>header:has(.add) .tools{margin:0;width:100%;display:flex;justify-content:space-between}main>header:has(.add) .tools .add,main>header:has(.goBack) .tools .add{position:absolute;top:2px;right:0;width:40px;height:40px;padding:0;font-size:0;background:#11996e;border-radius:50%}main>header .add:after{content:'＋';font-size:24px;font-weight:400}.pageTitle{margin:2px 0;min-height:40px}.pageTitle h1{font-size:21px}main>header .tools .settings{position:absolute;right:48px;top:2px;padding:9px}main>header input[type=month],main>header select{padding:7px 10px}.wallet .balance{padding:11px 9px}.figure .badge{width:22px;height:22px}.figure small:last-child{font-size:11px}.figure>small:first-of-type{font-size:12px}.figure b{font-size:18px;clear:both}.figures .figure:last-child b{clear:none}.figures .figure:last-child .badge{width:32px;height:32px}}
+@media(max-width:365px){aside button{font-size:9px}.scope .switch button{font-size:11px}.figure b{font-size:16px}.pageTitle h1{font-size:18px}.subnav button{font-size:11px}.row .stamp{display:none}}
 </style>
 <aside id=nav></aside><main id=view></main><dialog id=box></dialog><div role=status id=msg></div><input hidden type=file id=file>
 <script>
@@ -209,7 +221,7 @@ return '<button title="'+(missing?'Saldo non disponibile':title)+'" aria-label="
 function breakdown(a,fn=group,f=cost){
 let b=buckets(a,fn,f),total=sum(b,x=>x[1]),cum=0
 return b.map(([k,v])=>{cum+=v;let sub=a.filter(x=>fn(x.c)===k&&f(x));return line(k,fmt(v),pct(v,total)+' · '+sub.length+' operazioni · '+hours(v)+' · cumulato '+pct(cum,total),()=>drill(sub))+bar(v,total)}).join('')||small('Nessun movimento')}
-function list(a,check=false){return [...a].sort((a,b)=>b.d.localeCompare(a.d)).map(x=>'<div class=row>'+(check&&!x.virtual?'<input type=checkbox aria-label="Seleziona" '+(selected.has(x.id)?'checked':'')+' onchange="actions['+(actions.push(()=>selected.has(x.id)?selected.delete(x.id):selected.add(x.id))-1)+']()">':'')+'<div>'+(x.virtual?esc(x.c):button(x.n||x.desc||x.c,()=>edit(x),'plain'))+small(it(x.d)+' · '+x.a+(x.z?' → '+x.z:'')+(x.n||x.desc?' · '+x.c:'')+(x.q?' · ⚑ Verifica':''))+'</div><div class="'+(['Giroconto','Rettifica'].includes(x.t)?'neutral':tone(x.v))+'"><b>'+fmt(x.v)+'</b>'+small(db.showHours&&cost(x)?hours(cost(x)):x.t)+'</div></div>').join('')||small('Nessun movimento')}
+function list(a,check=false){return [...a].sort((a,b)=>b.d.localeCompare(a.d)).map(x=>'<div class=row>'+(check&&!x.virtual?'<input type=checkbox aria-label="Seleziona" '+(selected.has(x.id)?'checked':'')+' onchange="actions['+(actions.push(()=>selected.has(x.id)?selected.delete(x.id):selected.add(x.id))-1)+']()">':'') +stamp(x.c)+'<div>'+(x.virtual?esc(x.c):button(x.n||x.desc||x.c,()=>edit(x),'plain'))+small(it(x.d)+' · '+x.a+(x.z?' → '+x.z:'')+(x.n||x.desc?' · '+x.c:'')+(x.q?' · ⚑ Verifica':''))+'</div><div class="'+(['Giroconto','Rettifica'].includes(x.t)?'neutral':tone(x.v))+'"><b>'+fmt(x.v)+'</b>'+small(db.showHours&&cost(x)?hours(cost(x)):x.t)+'</div></div>').join('')||small('Nessun movimento')}
 function mean(p,n,fn){return sum(Array.from({length:n},(_,i)=>fn(period(shift(p,-i)))))/n}
 function insights(p){
 let a=period(p),prev=period(shift(p,-1)),res=[],past=[1,2,3].map(i=>period(shift(p,-i)))
@@ -229,12 +241,56 @@ function homeYears(){
  const years=[...new Set([today.slice(0,4),...actual().map(x=>x.d.slice(0,4))])].sort().reverse()
  return '<select aria-label="Anno" onchange="homeYear=this.value;render()">'+years.map(k=>'<option '+(homeYear===k?'selected':'')+'>'+k+'</option>').join('')+'</select>'
 }
-function homeSwitch(){
- const current=homeYear===today.slice(0,4)
- const pick=on=>{homeAnnual=on;if(on)homeYear=today.slice(0,4);graphMode=0;render()}
- return '<div class="scope"><div class="switch">'+button('Mese',()=>pick(false),homeAnnual?'':'chosen')+button(homeAnnual&&!current?'Anno intero':'Anno a oggi',()=>pick(true),homeAnnual?'chosen':'')+'</div><b>'+(homeAnnual?'01/01/'+homeYear+' – '+(current?it(today):'31/12/'+homeYear):monthName(m))+'</b></div>'
+const pathIcons=[
+'M4 10L12 3 20 10V21H14V14H10V21H4Z',
+'M2 4H5L8 16H19L22 7H6M10 20H9M19 20H18',
+'M3 14L6 6H18L21 14V19H3ZM3 12H21M6 16H8M16 16H18',
+'M12 21L3 12C-2 4 8 1 12 7C16 1 26 4 21 12ZM9 12H15M12 9V15',
+'M3 6H21V18H3ZM9 22H15M12 18V22M10 10L15 12 10 15Z',
+'M3 13L21 4 15 22 11 15ZM11 15L21 4',
+'M3 7H21V20H3ZM9 7V4H15V7M3 12H21M12 11V14',
+'M3 9L12 4 21 9ZM6 12V18M12 12V18M18 12V18M3 21H21',
+'M3 9H21V13H3ZM5 13V21H19V13M12 9V21M12 9C-1 7 9 -2 12 9C15 -2 25 7 12 9',
+'M3 5H13L22 14 14 22 3 11ZM8 9H8.1',
+'M4 6H19V19H4Q2 19 2 17V6L16 3V6M20 11H14V15H20ZM17 13H17.2',
+'M12 4V20M4 12H20',
+'M12 3V6M12 18V21M3 12H6M18 12H21M5 5L7 7M17 17L19 19M5 19L7 17M17 7L19 5M18 12A6 6 0 1 1 6 12A6 6 0 1 1 18 12M14 12A2 2 0 1 1 10 12A2 2 0 1 1 14 12'
+]
+function glyph(i){return '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+pathIcons[i]+'"/></svg>'}
+function stamp(k,col){
+ let i=[/Casa|Immobile|Abitazione/i,/Aliment|Spesa|supermercato/i,/Automobile|Trasporti/i,/Salute|Cura/i,/Digitale|Intrattenimento|Svago/i,/Viaggi/i,/Studio|professionali/i,/Tasse|F24/i,/Regal/i].findIndex(re=>re.test(k))
+ if(i<0)i=9
+ const paint=col||['#9D90EB','#55CDB3','#75B9ED','#F18D9E','#FFB35E','#75B9ED','#21B98C','#FFB35E','#F18D9E','#9D90EB'][i]
+ return '<span class="stamp" style="--paint:'+paint+';--ink:color-mix(in srgb,'+paint+' 52%,var(--t))">'+glyph(i)+'</span>'
 }
-const palette=['#d23e52','#ec7848','#9066bb','#e7ac39','#6284cc','#9a8796']
+let extraRange='',customStart=today.slice(0,7)+'-01',customEnd=today
+const addDays=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10)
+function extraDates(){
+ if(extraRange==='week')return [addDays(today,-((new Date(today).getUTCDay()+6)%7)),today]
+ return [customStart,customEnd]
+}
+function choosePeriod(k){
+ if(k==='custom'){modal('Periodo personalizzato',input('cf','Dal',customStart,'date','required')+input('ct','Al',customEnd,'date','required max="'+today+'"'),()=>{
+ if(val('ct')<val('cf'))throw Error('Controlla le date')
+ customStart=val('cf');customEnd=val('ct');$('box').close();extraRange='custom';homeAnnual=false;graphMode=0;render()
+ },'Applica');return}
+ extraRange=k==='week'?k:'';homeAnnual=k==='year';if(homeAnnual)homeYear=today.slice(0,4)
+ graphMode=0;render()
+}
+function homeSwitch(){
+ const active=extraRange||(homeAnnual?'year':'month')
+ let span=extraRange?extraDates():homeAnnual?[homeYear+'-01-01',homeYear===today.slice(0,4)?today:homeYear+'-12-31']:[m+'-01',m===today.slice(0,7)?today:end(m)]
+ return '<div class="scope"><div class="switch">'+[['week','Settimana'],['month','Mese'],['year',homeAnnual&&homeYear!==today.slice(0,4)?'Anno':'Anno a oggi'],['custom','Date']].map(([k,t])=>button(t,()=>choosePeriod(k),active===k?'chosen':'')).join('')+'</div><b>'+span.map(it).join(' – ')+'</b></div>'
+}
+function intervalChart(a){
+ const [lo,hi]=extraDates(),days=dayNum(hi)-dayNum(lo)+1,width=Math.ceil(days/10)
+ const data=Array.from({length:Math.ceil(days/width)},(_,i)=>{
+ const l=addDays(lo,i*width),h=[hi,addDays(l,width-1)].sort()[0],b=range(a,l,h)
+ return {k:l.slice(0,7),caption:width===1?l.slice(-2):it(l).slice(0,5),title:it(l)+(width===1?'':' – '+it(h)),a:b,v:income(b),w:spend(b),s:net(b)}
+ })
+ return panel('Entrate e uscite',plot(data,0)+small(width===1?'Tocca un giorno per vedere i movimenti.':'Ogni colonna copre fino a '+width+' giorni. Selezionala per i dettagli.'))
+}
+const palette=['#9D90EB','#55CDB3','#FFB35E','#75B9ED','#F18D9E','#8495aa']
 const visualButton=(title,html,fn,cls='')=>'<button type="button" class="'+cls+'" title="'+esc(title)+'" aria-label="'+esc(title)+'" onclick="actions['+(actions.push(fn)-1)+']()">'+html+'</button>'
 const dot=color=>'<i style="background:'+color+'"></i>'
 const monthName=k=>months[+k.slice(-2)-1]+' '+k.slice(0,4)
@@ -242,13 +298,13 @@ function figures(a,prev,partial=false,scope='periodo'){
  if(partial)prev=prev.filter(x=>x.d.slice(-2)<=today.slice(-2))
  return '<div class="figures">'+[['Entrate',income,'↙','green'],['Uscite',spend,'↗','orange'],['Saldo '+(scope==='anno'?'annuo':scope==='mese'?'del mese':'del periodo'),net,'◇','blue']].map(([label,fn,icon,c])=>{
  let v=fn(a),delta=prev?.length?v-fn(prev):null
- let info=delta!=null&&a.length?(delta>0?'+':'')+fmt(delta)+(scope==='anno'?' sullo stesso periodo del '+(+homeYear-1):partial?' sugli stessi giorni':' sul mese prima'):fn===income?'Studio '+fmt(earned(a)):fn===spend?(db.rate?hours(v)+' di lavoro':'Spese al netto dei rimborsi'):income(a)?pct(v,income(a))+' delle entrate':'Entrate meno uscite'
+ let info=delta!=null&&a.length?(delta>0?'+':'')+fmt(delta)+(scope==='periodo'?' sul periodo prima':scope==='anno'?' sullo stesso periodo del '+(+homeYear-1):partial?' sugli stessi giorni':' sul mese prima'):fn===income?'Studio '+fmt(earned(a)):fn===spend?(db.rate?hours(v)+' di lavoro':'Spese al netto dei rimborsi'):income(a)?pct(v,income(a))+' delle entrate':'Entrate meno uscite'
  return visualButton(label+' · '+fmt(v),'<span class="badge '+c+'">'+'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(c==='green'?'M19 5L5 19M5 8V19H16':c==='orange'?'M5 19L19 5M8 5H19V16':'M3 16L10 9L15 14L21 6M15 6H21V12')+'"/></svg></span>'+small(label)+'<b class="'+tone(fn===spend?-v:v)+'">'+(fn===net?signed(v):fmt(v))+'</b>'+small(info),()=>drill(a.filter(x=>fn===net||fn([x]))),'figure '+tone(fn===spend?-v:v)+'Card')
  }).join('')+'</div>'
 }
 function spendingRing(a){
  let groups=buckets(a).filter(x=>x[1]>0),total=sum(groups,x=>x[1])
- if(!total)return panel('Dove spendi · '+(homeAnnual?homeYear:monthName(m)),small('Nessuna spesa positiva nel periodo selezionato.'))
+ if(!total)return panel('Dove spendi',small('Nessuna spesa positiva nel periodo selezionato.'))
  let items=groups.slice(0,5).map(([k,v])=>[k,v,[k]])
  if(groups.length>5)items.push(['Altre voci',sum(groups.slice(5),x=>x[1]),groups.slice(5).map(x=>x[0])])
  let acc=0,arcs='',legend=''
@@ -256,9 +312,9 @@ function spendingRing(a){
  let portion=v/total*100,col=palette[i],gap=Math.min(portion*.08,items.length===1?0:.65)
  arcs+='<circle cx="60" cy="60" r="49" pathLength="100" stroke="'+col+'" stroke-dasharray="'+(portion-gap)+' '+(100-portion+gap)+'" stroke-dashoffset="'+(-acc)+'"/>'
  acc+=portion
- legend+=visualButton(k+' '+fmt(v),dot(col)+'<span>'+esc(k)+'</span>'+small(pct(v,total))+'<b class=neg>'+fmt(v)+'</b>',()=>drill(a.filter(x=>cost(x)&&keys.includes(group(x.c)))),'category')
+ legend+=visualButton(k+' '+fmt(v),stamp(k,col)+'<span>'+esc(k)+'</span>'+small(pct(v,total))+'<b class=neg>'+fmt(v)+'</b>',()=>drill(a.filter(x=>cost(x)&&keys.includes(group(x.c)))),'category')
  })
- return panel('Dove spendi · '+(homeAnnual?homeYear:monthName(m)),'<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-width="16">'+arcs+'</svg><div>'+small('Uscite')+'<b class=neg>'+fmt(total)+'</b></div></div>'+legend+(total!==spend(a)?small('Escluse le categorie con rimborsi netti.'):''))
+ return panel('Dove spendi','<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-width="16">'+arcs+'</svg><div>'+small('Uscite')+'<b class=neg>'+fmt(total)+'</b></div></div>'+legend+(total!==spend(a)?small('Escluse le categorie con rimborsi netti.'):''))
 }
 let compareYear=false,omitTax=false
 function paceData(){
@@ -324,14 +380,14 @@ function plot(data,mode){
  step=[1,2,2.5,5,10].map(v=>v*10**Math.floor(Math.log10(step))).find(v=>v>=step)*100
  let hi=Math.ceil(max/step)*step,lo=Math.floor(min/step)*step,y=v=>100*(hi-v)/(hi-lo),axis='',points='',columns='',last=null
  for(let v=lo;v<=hi;v+=step)axis+='<div class="tick '+(v===0?'zero':'')+'" style="top:'+y(v)+'%"><span>'+esc((v/100).toLocaleString('it-IT',{notation:'compact'}))+'</span></div>'
- data.forEach(({k,a,v,w,s},i)=>{
- let x=100*(i+.5)/data.length,t=monthName(k)+' · '+(a.length?(mode?(mode===2?'Saldo cumulato ':'Saldo ')+signed(s):'Entrate '+fmt(v)+' · Uscite '+fmt(w)):'Nessun dato')
+ data.forEach(({k,a,v,w,s,title,caption},i)=>{
+ let x=100*(i+.5)/data.length,t=(title||monthName(k))+' · '+(a.length?(mode?(mode===2?'Saldo cumulato ':'Saldo ')+signed(s):'Entrate '+fmt(v)+' · Uscite '+fmt(w)):'Nessun dato')
  if(mode&&a.length){if(last!==null)points+='<line x1="'+last[0]+'%" y1="'+last[1]+'%" x2="'+x+'%" y2="'+y(s)+'%" stroke="'+(s>=0&&last[1]<=y(0)?'var(--gain)':s<0&&last[1]>y(0)?'var(--loss)':'var(--m)')+'" stroke-width="2.6"/>';last=[x,y(s)]}else last=null
  const rect=(v,c,off)=>'<span style="left:'+off+'%;top:'+Math.min(y(v),y(0))+'%;height:'+Math.abs(y(v)-y(0))+'%;background:'+c+'"></span>'
- let label=months[+k.slice(-2)-1]+(k===today.slice(0,7)&&today<end(k)?'*':'')
+ let label=caption||months[+k.slice(-2)-1]+(k===today.slice(0,7)&&today<end(k)?'*':'')
  columns+=visualButton(t,(a.length?mode?'<em style="background:'+(s>0?'var(--gain)':s<0?'var(--loss)':'var(--m)')+';top:'+y(s)+'%"></em>':rect(v,'var(--gain)',20)+rect(w,'var(--loss)',53):'<strong>–</strong>')+'<small>'+label+'</small>',()=>{if(a.length)drill(mode===2?data.slice(0,i+1).flatMap(z=>z.a):a);else note('Nessun movimento per '+monthName(k))},'column').replace('<button ','<button onfocus="this.parentNode.nextElementSibling.textContent=this.title" onmouseenter="this.parentNode.nextElementSibling.textContent=this.title" ')
  })
- return '<div class="keys">'+(mode?dot('var(--gain)')+'Positivo '+dot('var(--loss)')+'Negativo'+(mode===2?' · da gennaio':''):dot('var(--gain)')+'Entrate '+dot('var(--loss)')+'Uscite')+' · €</div><div class="plot '+(data.length>6?'dense':'')+'">'+axis+'<svg aria-hidden="true">'+points+'</svg>'+columns+'</div><div class="readout">'+esc(monthName(data[0].k)+' – '+monthName(data.at(-1).k))+'</div>'+(data.some(x=>x.k===today.slice(0,7)&&today<end(x.k))?small('* Mese in corso, fino al '+it(today)):'')
+ return '<div class="keys">'+(mode?dot('var(--gain)')+'Positivo '+dot('var(--loss)')+'Negativo'+(mode===2?' · da gennaio':''):dot('var(--gain)')+'Entrate '+dot('var(--loss)')+'Uscite')+' · €</div><div class="plot '+(data.length>6?'dense':'')+'">'+axis+'<svg aria-hidden="true">'+points+'</svg>'+columns+'</div><div class="readout">'+esc(data[0].caption?extraDates().map(it).join(' – '):monthName(data[0].k)+' – '+monthName(data.at(-1).k))+'</div>'+(!data[0].caption&&data.some(x=>x.k===today.slice(0,7)&&today<end(x.k))?small('* Mese in corso, fino al '+it(today)):'')
 }
 function analysisVisual(a){
  let keys=[...new Set(a.map(x=>x.d.slice(0,7)))].sort()
@@ -343,16 +399,17 @@ function analysisVisual(a){
 function cashHero(y){
  const accounts=db.accounts.filter(a=>a.k==='Liquido')
  let left='<div class="total">'+small('Saldo totale · oggi')+'<big>'+(liquidKnown()?fmt(liquid()):'Da completare')+'</big>'+small('Disponibile dopo i fondi')+'<b>'+(liquidKnown()?fmt(free()):'—')+'</b></div>'
- let right='<div class="wallet">'+accounts.map(a=>visualButton(a.n+' · '+fmt(balance(a)),'<span>'+(/contant/i.test(a.n)?'◉':'▤')+'</span><div>'+esc(a.n)+'</div><b>'+(a.b==null?'Da impostare':fmt(balance(a)))+'</b> ›',()=>{filter={a:a.n};jump(1)},'balance').replace('title="'+esc(a.n+' · '+fmt(balance(a)))+'"','title="'+esc(a.n)+'"')).join('')+'</div>'
- return '<section class="hero cash">'+left+right+'</section><div class="subnav">'+button('↻ Spese ricorrenti',recurringDialog)+button('Attività ASD',()=>{page=5;studioOpen=true;render();scrollTo(0,0)})+button('Conti e fondi',()=>jump(4))+button('Personalizza',widgets,'plain')+'</div>'
+ let right='<div class="wallet">'+accounts.map(a=>visualButton(a.n+' · '+fmt(balance(a)),'<span>'+glyph(/contant/i.test(a.n)?10:7)+'</span><div>'+esc(a.n)+'</div><b>'+(a.b==null?'Da impostare':fmt(balance(a)))+'</b> ›',()=>{filter={a:a.n};jump(1)},'balance').replace('title="'+esc(a.n+' · '+fmt(balance(a)))+'"','title="'+esc(a.n)+'"')).join('')+'</div>'
+ return '<section class="hero cash">'+left+right+'</section><div class="subnav">'+button('↻ Spese ricorrenti',recurringDialog)+button('Conti e fondi',()=>jump(4))+button('Personalizza',widgets,'plain')+'</div>'
 }
 function dashboard(){
 const yr=homeAnnual?homeYear:year(),stop=yr===today.slice(0,4)?today:yr+'-12-31'
-let y=range(flows(),yr+'-01-01',stop),a=homeAnnual?y:period(m),prev=homeAnnual?range(flows(),(+yr-1)+'-01-01',(+yr-1)+stop.slice(4)):period(shift(m,-1)),budget=sum(db.bud,b=>homeAnnual?(b.annual??b.b*12):b.b),used=spend(a.filter(x=>db.bud.some(b=>b.n===group(x.c)))),w={
-Flussi:()=>'<div class=pair>'+flowsPanel()+spendingRing(a)+'</div>',
-Sintesi:()=>panel(homeAnnual?'Riepilogo '+yr:'Dentro il mese',line('Studio · incassi attribuiti',fmt(earned(a)))+line('Entrate da dettagliare',fmt(income(a.filter(x=>x.virtual))))+line('Uscite da dettagliare',fmt(spend(a.filter(x=>x.virtual))))+line('Regali ricevuti',fmt(gifts(a)))+line('Costi professionali',fmt(business(a)))+line('Spese personali classificate',fmt(personal(a.filter(x=>!x.virtual&&x.c!==other))))+line('F24 registrati',fmt(fees(a)))+line(homeAnnual?'Budget annuo residuo':'Budget mensile residuo',fmt(budget-used),'Solo categorie con budget')+bar(used,budget)+line('Patrimonio stimato oggi',known()?fmt(worth()):'Da completare')+line('Fondo fiscale',fmt(db.fund||0))+db.goals.map(x=>line(x.n,fmt(x.b),pct(x.b,x.target))).join('')),
-Segnali:()=>homeAnnual?panel('Bilancio '+yr,line('Tasso di risparmio',pct(net(y),income(y)))+line('Mesi con movimenti',new Set(y.map(x=>x.d.slice(0,7))).size)+line('Ultimo movimento',it(y.map(x=>x.d).sort().at(-1)||'—'))):panel('Da tenere d’occhio',insights(m)),Scadenze:()=>db.plans.length?panel('In programma',upcoming()):'',Recenti:()=>panel('Ultime operazioni',list([...a].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5))+button('Vedi tutte',()=>drill(a),'plain'))}
-return (!db.rows.length?panel('Parti dai tuoi dati',tools(button('Ripristina JSON',()=>pick(true),'cta')+button('Importa CSV',()=>pick(false))+button('Apri demo',()=>{location.hash='demo';location.reload()}))):'')+cashHero(y)+(!db.hidden.includes('Scadenze')?nextBills():'')+homeSwitch()+figures(a,prev,!homeAnnual&&m===today.slice(0,7)&&today<end(m),homeAnnual?'anno':'mese')+'<div class="overview">'+(homeAnnual?'Tasso di risparmio '+pct(net(a),income(a)):'Saldo '+yr+' <b class="'+tone(net(y))+'">'+signed(net(y))+'</b>')+' · Ultima operazione '+it(a.map(x=>x.d).sort().at(-1)||'—')+'</div>'+db.widgets.filter(k=>!db.hidden.includes(k)).map(k=>k==='Sintesi'?'<section><details class="fold"><summary>'+ (homeAnnual?'Dettagli annuali':'Dettagli del mese')+'</summary>'+w[k]()+'</details></section>':w[k]()).join('')}
+const [lo,hi]=extraDates(),previous=range(flows(),addDays(lo,-(dayNum(hi)-dayNum(lo)+1)),addDays(lo,-1))
+let y=range(flows(),yr+'-01-01',stop),a=extraRange?range(flows(),lo,hi):homeAnnual?y:period(m),prev=extraRange?previous:homeAnnual?range(flows(),(+yr-1)+'-01-01',(+yr-1)+stop.slice(4)):period(shift(m,-1)),budget=sum(db.bud,b=>homeAnnual?(b.annual??b.b*12):b.b),used=spend(a.filter(x=>db.bud.some(b=>b.n===group(x.c)))),w={
+Flussi:()=>'<div class=pair>'+(extraRange?intervalChart(a):flowsPanel())+spendingRing(a)+'</div>',
+Sintesi:()=>panel(homeAnnual?'Riepilogo '+yr:'Dentro il mese',line('Studio · incassi attribuiti',fmt(earned(a)))+line('Entrate da dettagliare',fmt(income(a.filter(x=>x.virtual))))+line('Uscite da dettagliare',fmt(spend(a.filter(x=>x.virtual))))+line('Regali ricevuti',fmt(gifts(a)))+line('Costi professionali',fmt(business(a)))+line('Spese personali classificate',fmt(personal(a.filter(x=>!x.virtual&&x.c!==other))))+line('F24 registrati',fmt(fees(a)))+(extraRange?'':line(homeAnnual?'Budget annuo residuo':'Budget mensile residuo',fmt(budget-used),'Solo categorie con budget')+bar(used,budget))+line('Patrimonio stimato oggi',known()?fmt(worth()):'Da completare')+line('Fondo fiscale',fmt(db.fund||0))+db.goals.map(x=>line(x.n,fmt(x.b),pct(x.b,x.target))).join('')),
+Segnali:()=>extraRange?'':homeAnnual?panel('Bilancio '+yr,line('Tasso di risparmio',pct(net(y),income(y)))+line('Mesi con movimenti',new Set(y.map(x=>x.d.slice(0,7))).size)+line('Ultimo movimento',it(y.map(x=>x.d).sort().at(-1)||'—'))):panel('Da tenere d’occhio',insights(m)),Scadenze:()=>db.plans.length?panel('In programma',upcoming()):'',Recenti:()=>panel('Ultime operazioni',list([...a].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5))+button('Vedi tutte',()=>drill(a),'plain'))}
+return (!db.rows.length?panel('Parti dai tuoi dati',tools(button('Ripristina JSON',()=>pick(true),'cta')+button('Importa CSV',()=>pick(false))+button('Apri demo',()=>{location.hash='demo';location.reload()}))):'')+cashHero(y)+(!db.hidden.includes('Scadenze')?nextBills():'')+homeSwitch()+figures(a,prev,!extraRange&&!homeAnnual&&m===today.slice(0,7)&&today<end(m),extraRange?'periodo':homeAnnual?'anno':'mese')+'<div class="overview">'+('<b class="'+tone(net(a))+'">Risparmio '+pct(net(a),income(a))+'</b>')+' · Ultima operazione '+it(a.map(x=>x.d).sort().at(-1)||'—')+'</div>'+db.widgets.filter(k=>!db.hidden.includes(k)).map(k=>k==='Sintesi'?'<section><details class="fold"><summary>'+ (extraRange?'Dettagli periodo':homeAnnual?'Dettagli annuali':'Dettagli del mese')+'</summary>'+w[k]()+'</details></section>':w[k]()).join('')}
 function widgets(){modal('Home',db.widgets.map((k,i)=>line(k,db.hidden.includes(k)?'Nascosto':'Visibile', '',()=>{db.hidden=db.hidden.includes(k)?db.hidden.filter(t=>t!==k):[...db.hidden,k];save()})+(i?button('↑ Sposta in alto',()=>{db.widgets.splice(i,1);db.widgets.splice(i-1,0,k);save()},'plain'):'')).join('')+small('Tocca il nome per nascondere o mostrare.'))}
 function movements(){
 let a=[...db.rows,...filter.virtual||[]].filter(x=>(!filter.ids||filter.ids.includes(x.id))&&(!filter.l||x.d>=filter.l)&&(!filter.h||x.d<=filter.h)&&(!filter.q||x.q)&&(!filter.a||[x.a,x.z].includes(filter.a))&&(!filter.c||x.c===filter.c)&&(!filter.t||x.t===filter.t)&&(!filter.s||[x.c,x.n,x.desc,x.tag,x.kind,x.need,x.v/100,x.o?.Categoria].join(' ').toLowerCase().includes(filter.s.toLowerCase()))).sort((a,b)=>b.d.localeCompare(a.d))
@@ -424,97 +481,19 @@ function cleanASD(raw){
  return {version:1,mode:'snapshot',currency:'EUR',exportedOn:raw.exportedOn,clients}
 }
 const dayNum=d=>Date.parse(d)/86400000
-function studioReport(data,lo,hi,active=false){
- let rows=[],gross=0,netDeclared=0,mins=0,unknown=0,estimated=0,total=0,issues=0,unlinked=0,excluded=0,over=0,grossMinutes=0,netMinutes=0
- const within=x=>x.date>=lo&&x.date<=hi
- for(let c of data.clients){
- if(active&&!c.active)continue
- let contracts=c.contracts.filter(a=>!a.void&&a.type!=='none')
- let sessions=c.sessions.filter(within)
- issues+=c.issues.filter(within).length
- for(let s of sessions){
- total++;mins+=s.minutes||0
- if(!s.minutes)unknown++;else if(s.basis!=='confirmed')estimated++
- if(!contracts.some(a=>a.id===s.contractId))unlinked++
- }
- for(let a of contracts){
- let pack=a.type==='pack',all=c.sessions.filter(s=>s.contractId===a.id),ss=all.filter(within),n=ss.length,minutes=sum(ss,s=>s.minutes||0)
- if(!n&&(!a.start||a.start>hi||a.end&&a.end<lo||pack))continue
- let overlap=contracts.some(b=>b!==a&&b.start&&a.start&&[a.start,b.start,lo].sort().at(-1)<=[a.end||'9999',b.end||'9999',hi].sort()[0])
- let bad=!a.start||!a.nature||a.cents==null||overlap||(!pack&&!a.end)||(pack&&!a.count)||ss.some(s=>s.date<a.start||a.end&&s.date>a.end)
- let value=0
- if(bad)excluded++
- else if(pack){
- let before=all.filter(s=>s.date<lo).length
- let share=k=>Math.round(a.cents*Math.min(a.count,k)/a.count)
- value=share(before+n)-share(before)
- over+=Math.max(0,before+n-a.count)-Math.max(0,before-a.count)
- }else{
- // Inclusive endpoints match ASD. Cumulative rounding preserves the exact contract total.
- let start=dayNum(a.start),days=dayNum(a.end)-start+1
- let share=k=>Math.round(a.cents*Math.min(days,Math.max(0,k-start))/days)
- value=share(dayNum(hi)+1)-share(dayNum(lo))
- }
- if(!bad){if(a.nature==='lordo'){gross+=value;grossMinutes+=minutes}else{netDeclared+=value;netMinutes+=minutes}}
- rows.push({a,n,minutes,value:bad?null:value,missing:ss.some(s=>!s.minutes),active:c.active})
- }
- }
- return {rows,gross,netDeclared,mins,unknown,estimated,total,issues,unlinked,excluded,over,grossMinutes,netMinutes}
-}
-function importASD(){
- let f=$('file');f.accept='.json';f.value=''
- f.onchange=async()=>{if(!f.files.length)return
- try{
- let data=cleanASD(JSON.parse(await f.files[0].text())),prev=db.asd
- if(prev&&prev.exportedOn>data.exportedOn)throw Error('Esportazione meno recente di quella in uso.')
- if(JSON.stringify(data)===JSON.stringify(prev))return alert('Esportazione già presente.')
- let counts=d=>d?sum(d.clients,c=>c.sessions.length):0
- modal('Aggiorna attività',line('Esportazione',it(data.exportedOn))+line('Attivi',data.clients.filter(c=>c.active).length)+line('Sedute storiche',counts(data),'Prima '+counts(prev))+small('Sostituisce tutto lo storico ASD locale, comprese le correzioni e le rimozioni. Incassi e saldi rimangono invariati.'),()=>{db.asd=data;page=5;studioOpen=true;save('Attività aggiornata')},'Conferma importazione')
- }catch(e){alert('Nessuna modifica. '+e.message)}}
- f.click()
-}
-let studioOpen=false,studioPeriod=today<'2027'?'2027-01':today.slice(0,7),studioYear=false,onlyActive=false
-const timeLabel=n=>Math.floor(n/60)+' h '+pad(n%60)+' min'
-function studio(){
- let d=db.asd,y=studioPeriod.slice(0,4),p=studioYear?y:studioPeriod,l=studioYear?y+'-01-01':p+'-01',h=studioYear?y+'-12-31':end(p)
- let top=tools(button('← Piano',()=>{studioOpen=false;render()})+button('Importa ASD',importASD,'cta'))
- if(!d)return top+panel('Attività professionale',small('Dal 1° gennaio 2027 · esporta da ASD il file ASD_Finance e importalo qui. I dati restano nel browser. Ogni aggiornamento sostituisce la fotografia precedente senza creare movimenti.'))
- let cut=[today,d.exportedOn,h].sort()[0],future=cut<l
- top+=tools(input('periodASD','Periodo',studioPeriod,'month','onchange="if(this.value){studioPeriod=this.value;render()}"')+button(studioYear?'Mostra mese':'Mostra anno',()=>{studioYear=!studioYear;render()})+button(onlyActive?'Includi ex':'Solo attivi',()=>{onlyActive=!onlyActive;render()}))+small('ASD aggiornato al '+it(d.exportedOn)+' · '+(onlyActive?'solo clienti attivi oggi':'attivi ed ex, per includere il lavoro storico'))
- let r=studioReport(d,l,future?h:cut,onlyActive)
- let details=panel('Contratti · '+it(p),small('Tariffe per ora di seduta prima dei costi comuni. Tocca una riga per i dettagli.')+r.rows.map(({a,n,minutes,value,missing,active})=>{
- let name=({'365':'Annuale','180':'Semestrale','30':a.trial?'Prova':'30 giorni',pack:'Pacchetto'})[a.type]+' · '+a.id.slice(-6)
- return line(name,fmt(value),[active?'Attivo':'Ex',a.nature||'Da verificare',future?'Previsione':n+' sedute · '+timeLabel(minutes),!future&&!missing&&minutes&&value!=null?fmt(value*60/minutes)+'/h':'',value==null?'Escluso':''].filter(Boolean).join(' · '),()=>modal(name,line('Durata contratto',it(a.start||'—')+' – '+it(a.end||'—'))+line('Valore',fmt(a.cents),a.nature||'')+line('Durata standard',a.minutes?a.minutes+' min':'—')+(a.count?line('Lezioni acquistate',a.count):'')+line('Quota periodo',fmt(value),missing?'Durate incomplete':'')))
- }).join(''))
- if(future)return top+panel('Previsione · '+it(p),small('Nessun consuntivo disponibile. Solo abbonamenti già registrati, senza ipotizzare rinnovi, pacchetti futuri o ore di lavoro.')+line('Lordo previsto',fmt(r.gross))+line('Netto dichiarato previsto',fmt(r.netDeclared))+line('Contratti esclusi',r.excluded))+details
- let a=range(flows(),l,cut),costs=business(a),rate=db.percent,available=Math.round(r.gross*(1-rate/100))+r.netDeclared-costs
- let complete=!r.unknown&&!r.unlinked&&!r.excluded&&!r.over&&!r.issues,hrs=r.mins/60
- let tariff=(v,t)=>complete&&t?fmt(v*60/t):'—'
- let warnings=[['Durate mancanti',r.unknown],['Sedute senza contratto',r.unlinked],['Contratti incompleti o sovrapposti',r.excluded],['Sedute oltre pacchetto',r.over],['Segnalazioni ASD',r.issues]].filter(x=>x[1])
- let trend=months.map((label,i)=>{
- let k=y+'-'+pad(i+1),until=[end(k),today,d.exportedOn].sort()[0]
- if(until<k+'-01')return ''
- let b=studioReport(d,k+'-01',until,onlyActive)
- return line(label,fmt(b.gross)+' lordo',timeLabel(b.mins)+' · '+fmt(b.netDeclared)+' netto dichiarato'+(b.unknown||b.excluded||b.unlinked||b.issues||b.over?' · parziale':'')+(onlyActive?'':' · cassa '+fmt(earned(range(flows(),k+'-01',until)))),()=>{studioYear=false;studioPeriod=k;render()})
- }).join('')
- return top+'<div class=hero>'+small(it(l)+' – '+it(cut)+' · '+r.total+' sedute')+'<big>'+timeLabel(r.mins)+'</big>'+small(r.estimated+' durate stimate · '+r.unknown+' mancanti · '+(r.total-r.unknown-r.estimated)+' confermate')+'</div>'+grid(metric('Competenza lorda',fmt(r.gross),'Solo contratti lordi')+metric('Netto dichiarato',fmt(r.netDeclared),'Separato dal lordo')+metric('Incassi studio',onlyActive?'—':fmt(earned(a)),'Movimenti registrati'))+
- (warnings.length?panel('Dati parziali',warnings.map(([k,v])=>line(k,v)).join('')+small('Correggi in ASD e reimporta per calcolare le tariffe.')):'')+
- panel('Valore del lavoro',line('Lordo per ora',tariff(r.gross,r.grossMinutes),'Solo ore dei contratti lordi')+line('Netto dichiarato per ora',tariff(r.netDeclared,r.netMinutes))+
- (!onlyActive?line('Netto stimato per ora',tariff(available,r.mins),'Su tutte le ore di seduta, escluse le ore amministrative')+line('Costi studio registrati',fmt(costs),'Incidono solo sulla stima complessiva')+small('Stima gestionale con riduzione del '+rate+'% sul solo lordo, più netto dichiarato, meno costi registrati. Nessuna seconda deduzione degli F24. Verifica che le spese siano aggiornate.')+button('Modifica percentuale',()=>modal('Stima gestionale',input('asdRate','Percentuale comune al Piano',rate,'number','min=0 max=100 step=0.1 required'),()=>{db.percent=+val('asdRate');save()}),'plain'):'')+
- small('Abbonamenti ripartiti per giorno dal primo all’ultimo giorno ASD inclusi, proroghe comprese. Pacchetti per seduta in ordine cronologico fino al limite acquistato. La modalità di pagamento non cambia la competenza.'))+panel('Andamento '+y,trend)+details+button('Rimuovi dati ASD',()=>{if(confirm('Rimuovere i dati ASD locali?')){delete db.asd;save()}})
-}
+let studioOpen=false,studioPeriod='',studioYear=false,onlyActive=false
 function plans(){
-if(studioOpen)return studio()
+
 
 let a=period(year()),s=settings(),e=earned(a),b=business(a),f=fees(a),h=(s.hours||0)+(s.admin||0),t=taxTarget(),fund=db.fund||0
-return tools(button('Attività ASD',()=>{studioOpen=true;render()},'cta')+button('Impostazioni anno',yearEdit)+button('+ Previsto',()=>edit({},false,true))+button('Simula',()=>simulator(),'cta'))+panel('Cassa studio · '+year(),line('Incassi attribuiti',fmt(e))+line('Entrate da dettagliare',fmt(income(a.filter(x=>x.virtual))),'Escluse dagli incassi professionali e dalla stima F24')+line('Costi',fmt(b),pct(b,e))+line('F24 registrati',fmt(f),pct(f,e)+' · controlla le voci importate')+line('Netto di cassa',fmt(e-b-f),pct(e-b-f,e)+' margine · pareggio '+fmt(b+f))+line('Lordo / netto per ora',fmt(e/h)+' / '+fmt((e-b-f)/h),h?h+' ore incluse amministrative':'Inserisci le ore annue')+line('Netto orario del mese',fmt((earned(period(m))-fees(period(m))-business(period(m)))/s[m]))+(h&&e>b+f?button('Usa tariffe calcolate',()=>{db.rate=Math.round((e-b-f)/h);db.gross=Math.round(e/h);save()}):''))+panel('Tasse e F24',line('Previsione annuale',fmt(t),s.tax!=null?'Manuale':db.percent+'% gestionale su incassi '+(s.sales!=null?'previsti':'registrati'))+line('Ancora da versare',fmt(Math.max(0,t-f)))+line('Fondo disponibile',fmt(fund),pct(fund,Math.max(0,t-f))+' coperto')+line('Da accantonare',fmt(Math.max(0,t-f-fund)))+button('+ Prossimo F24',()=>edit({c:tax,t:'Uscita'},false,true))+small('Aggiorna manualmente il fondo dopo un pagamento.')+[...new Set(flows().map(x=>x.d.slice(0,4)))].sort().map(k=>line(k,fmt(fees(period(k))),'Incassi studio '+fmt(earned(period(k))),()=>drill(period(k).filter(x=>x.c===tax)))).join(''))+panel('Il valore del tempo',small('Riferimenti · lordo '+fmt(db.gross)+' / netto '+fmt(db.rate))+input('price','Prezzo in euro','','text','inputmode=decimal oninput="document.getElementById(\'time\').textContent=hours(Number(this.value.replace(\',\',\'.\'))*100)"')+'<b id=time></b>'+line('Uscite del mese',hours(spend(period(m))))+line('Servizi digitali annui',hours(spend(a.filter(x=>root(x.c)==='Digitale'))))+buckets(a).map(([k,v])=>line(k,hours(v),fmt(v))).join('')+button(db.showHours?'Nascondi ore':'Mostra ore nei movimenti',()=>{db.showHours=!db.showHours;save()}))+panel('Previsioni e rinnovi',upcoming())+panel('Scenari · risparmio',db.scenes.map(x=>{let r=simulate(x.v);return line(x.n,fmt(r.sav),fmt(r.sav/12)+'/mese · libero finale '+fmt(r.free),()=>simulator(x))}).join('')+button('+ Scenario',()=>simulator()))}
+return tools(button('Budget',()=>jump(3),'cta')+button('Impostazioni anno',yearEdit)+button('+ Previsto',()=>edit({},false,true))+button('Simula',()=>simulator(),'cta'))+panel('Cassa studio · '+year(),line('Incassi attribuiti',fmt(e))+line('Entrate da dettagliare',fmt(income(a.filter(x=>x.virtual))),'Escluse dagli incassi professionali e dalla stima F24')+line('Costi',fmt(b),pct(b,e))+line('F24 registrati',fmt(f),pct(f,e)+' · controlla le voci importate')+line('Netto di cassa',fmt(e-b-f),pct(e-b-f,e)+' margine · pareggio '+fmt(b+f))+line('Lordo / netto per ora',fmt(e/h)+' / '+fmt((e-b-f)/h),h?h+' ore incluse amministrative':'Inserisci le ore annue')+line('Netto orario del mese',fmt((earned(period(m))-fees(period(m))-business(period(m)))/s[m]))+(h&&e>b+f?button('Usa tariffe calcolate',()=>{db.rate=Math.round((e-b-f)/h);db.gross=Math.round(e/h);save()}):''))+panel('Tasse e F24',line('Previsione annuale',fmt(t),s.tax!=null?'Manuale':db.percent+'% gestionale su incassi '+(s.sales!=null?'previsti':'registrati'))+line('Ancora da versare',fmt(Math.max(0,t-f)))+line('Fondo disponibile',fmt(fund),pct(fund,Math.max(0,t-f))+' coperto')+line('Da accantonare',fmt(Math.max(0,t-f-fund)))+button('+ Prossimo F24',()=>edit({c:tax,t:'Uscita'},false,true))+small('Aggiorna manualmente il fondo dopo un pagamento.')+[...new Set(flows().map(x=>x.d.slice(0,4)))].sort().map(k=>line(k,fmt(fees(period(k))),'Incassi studio '+fmt(earned(period(k))),()=>drill(period(k).filter(x=>x.c===tax)))).join(''))+panel('Il valore del tempo',small('Riferimenti · lordo '+fmt(db.gross)+' / netto '+fmt(db.rate))+input('price','Prezzo in euro','','text','inputmode=decimal oninput="document.getElementById(\'time\').textContent=hours(Number(this.value.replace(\',\',\'.\'))*100)"')+'<b id=time></b>'+line('Uscite del mese',hours(spend(period(m))))+line('Servizi digitali annui',hours(spend(a.filter(x=>root(x.c)==='Digitale'))))+buckets(a).map(([k,v])=>line(k,hours(v),fmt(v))).join('')+button(db.showHours?'Nascondi ore':'Mostra ore nei movimenti',()=>{db.showHours=!db.showHours;save()}))+panel('Previsioni e rinnovi',upcoming())+panel('Scenari · risparmio',db.scenes.map(x=>{let r=simulate(x.v);return line(x.n,fmt(r.sav),fmt(r.sav/12)+'/mese · libero finale '+fmt(r.free),()=>simulator(x))}).join('')+button('+ Scenario',()=>simulator()))}
 function categories(){modal('Categorie',sel('old','Esistente (vuoto per creare)',['',...db.cats])+input('new','Nuova o destinazione · Gruppo / Voce')+small('Nome già presente per unire. Destinazione vuota per rimuovere dai suggerimenti. Le categorie di sistema restano disponibili.'),()=>{
 let a=val('old'),b=val('new');if(!a&&!b||[tax,pro,gift].includes(a)||b.startsWith(tax+' / '))throw Error('Operazione non valida')
 if(a&&!confirm('Applicare la modifica anche allo storico in caso di rinomina?'))return
 if(b&&!db.cats.includes(b))db.cats.push(b)
 if(a&&a!==b){if(b)for(let x of [...db.rows,...db.plans,...db.rules])if(x.c===a)x.c=b;db.fav=db.fav.filter(c=>c!==a);db.cats=db.cats.filter(c=>c!==a)}save()})}
 function dataPage(){
-return panel('Dati professionali',button('Importa ASD',importASD)+small('Esportazione dedicata ASD_Finance, separata dal backup personale.'))+panel('Archivio locale',small('Dati nel browser, non cifrati. Salva un JSON prima di cambiare dispositivo o cancellare la cronologia.')+tools(button('Backup con password',encrypted)+button('Backup JSON',()=>download('Juri-'+today+'.json',JSON.stringify(db)),'cta')+button('Ripristina JSON',()=>pick(true))+button('Importa Fast Budget',()=>pick(false))+button('Esporta CSV',()=>csv(db.rows))+button('Categorie',categories)+button('Cambia tema',()=>{db.dark=!db.dark;save()})+button(location.hash==='#demo'?'Esci dalla demo':'Apri demo',()=>{location.hash=location.hash?'':'demo';location.reload()}))+line('Movimenti effettivi',actual().length)+line('Regole locali',db.rules.length)+db.rules.map(x=>line(x.k+' · '+x.n,x.c,'Tocca per rimuovere la regola',()=>remove(db.rules,x))).join(''))+panel('Lotti importati',[...new Set(db.rows.map(x=>x.batch).filter(Boolean))].map(k=>{let a=db.rows.filter(x=>x.batch===k);return line(a.length+' righe',fmt(net(a)),'Tocca per annullare il lotto',()=>{if(confirm('Rimuovere il lotto incluse le modifiche successive?')){db.rows=db.rows.filter(x=>x.batch!==k);save()}})}).join(''))+panel('Gestione dati',button('Cancella archivio',()=>{if(prompt('Scrivi CANCELLA per eliminare i dati di questo archivio')==='CANCELLA'){localStorage.removeItem(key);location.reload()}}))}
+return panel('Archivio locale',small('Dati nel browser, non cifrati. Salva un JSON prima di cambiare dispositivo o cancellare la cronologia.')+tools(button('Backup con password',encrypted)+button('Backup JSON',()=>download('Juri-'+today+'.json',JSON.stringify(db)),'cta')+button('Ripristina JSON',()=>pick(true))+button('Importa Fast Budget',()=>pick(false))+button('Esporta CSV',()=>csv(db.rows))+button('Categorie',categories)+button('Cambia tema',()=>{db.dark=!db.dark;save()})+button(location.hash==='#demo'?'Esci dalla demo':'Apri demo',()=>{location.hash=location.hash?'':'demo';location.reload()}))+line('Movimenti effettivi',actual().length)+line('Regole locali',db.rules.length)+db.rules.map(x=>line(x.k+' · '+x.n,x.c,'Tocca per rimuovere la regola',()=>remove(db.rules,x))).join(''))+panel('Lotti importati',[...new Set(db.rows.map(x=>x.batch).filter(Boolean))].map(k=>{let a=db.rows.filter(x=>x.batch===k);return line(a.length+' righe',fmt(net(a)),'Tocca per annullare il lotto',()=>{if(confirm('Rimuovere il lotto incluse le modifiche successive?')){db.rows=db.rows.filter(x=>x.batch!==k);save()}})}).join(''))+panel('Gestione dati',button('Cancella archivio',()=>{if(prompt('Scrivi CANCELLA per eliminare i dati di questo archivio')==='CANCELLA'){localStorage.removeItem(key);location.reload()}}))}
 async function encrypted(){
 let password=prompt('Password di almeno 10 caratteri. Non è recuperabile.')
 if(!password||password.length<10)return
@@ -528,11 +507,11 @@ if(!obj.encrypted)return obj
 let p=prompt('Password del backup')
 if(!p)throw Error('Ripristino annullato')
 try{let k=await derive(p,new Uint8Array(obj.salt)),buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(obj.iv)},k,new Uint8Array(obj.data));return JSON.parse(new TextDecoder().decode(buf))}catch{throw Error('Password errata o file danneggiato')}}
-const pages=['Home','Movimenti','Analisi','Budget','Patrimonio','Piano','Dati'],icons=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M3 7H21L16 2M21 17H3L8 22','M4 20V12M12 20V4M20 20V9','M3 5H21V20H3ZM21 10H14V15H21','M2 9L12 3 22 9ZM5 12V18M12 12V18M19 12V18M2 21H22','M3 20L10 12 14 15 21 5M14 5H21V12','M4 4H20V20H4ZM8 9H16M8 14H16']
+const pages=['Home','Movimenti','Analisi','Budget','Patrimonio','Pianificazione','Dati'],icons=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M3 7H21L16 2M21 17H3L8 22','M4 20V12M12 20V4M20 20V9','M3 5H21V20H3ZM21 10H14V15H21','M2 9L12 3 22 9ZM5 12V18M12 12V18M19 12V18M2 21H22','M3 20L10 12 14 15 21 5M14 5H21V12','M4 4H20V20H4ZM8 9H16M8 14H16']
 const trail=[]
 let visiblePage=null
 function trackView(){
- const next={page,m,from,to,filter,limit,annual,graphMode,graphSpan,homeAnnual,homeYear,compareYear,omitTax,studioOpen,studioPeriod,studioYear,onlyActive}
+ const next={page,m,from,to,filter,limit,annual,graphMode,graphSpan,homeAnnual,homeYear,extraRange,customStart,customEnd,compareYear,omitTax,studioOpen,studioPeriod,studioYear,onlyActive}
  if(visiblePage&&(page!==visiblePage.page||studioOpen!==visiblePage.studioOpen||page===1&&JSON.stringify(filter)!==JSON.stringify(visiblePage.filter))){
   visiblePage.scroll=window.scrollY
   visiblePage.folds=[...document.querySelectorAll('#view details')].map(el=>el.open)
@@ -545,7 +524,7 @@ function goBack(){
  const last=trail.pop()
  if(!last)return
  $('box').close()
- ;({page,m,from,to,filter,limit,annual,graphMode,graphSpan,homeAnnual,homeYear,compareYear,omitTax,studioOpen,studioPeriod,studioYear,onlyActive}=last)
+ ;({page,m,from,to,filter,limit,annual,graphMode,graphSpan,homeAnnual,homeYear,extraRange,customStart,customEnd,compareYear,omitTax,studioOpen,studioPeriod,studioYear,onlyActive}=last)
  visiblePage=null
  selected.clear()
  render()
@@ -562,9 +541,9 @@ function backArrow(){
 function render(){
 trackView()
 actions=[];document.body.classList.toggle('dark',!!db.dark)
-$('nav').innerHTML='<strong><svg width=32 height=34 viewBox="0 0 32 34"><path fill="#66ecc4" d="M3 4H29L25 10H18V22Q18 32 3 30L6 24Q12 25 12 20V10H0ZM21 14H29L26 20H21Z"/></svg> JURI FINANCE</strong>'+pages.map((p,i)=>'<button class="'+(page===i?'active':'')+'" onclick="jump('+i+')"><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round><path d="'+icons[i]+'"/></svg>'+p+'</button>').join('')
+$('nav').innerHTML='<strong><svg width=32 height=34 viewBox="0 0 32 34"><path fill="#66ecc4" d="M3 4H29L25 10H18V22Q18 32 3 30L6 24Q12 25 12 20V10H0ZM21 14H29L26 20H21Z"/></svg> JURI FINANCE</strong>'+[0,1,2,5,4].map(i=>'<button class="'+(page===i||i===5&&page===3?'active':'')+'" onclick="jump('+i+')"><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round><path d="'+icons[i]+'"/></svg>'+pages[i]+'</button>').join('')
 let snap=db.snapshot,base=snap?range(actual(),snap.d.slice(0,7)+'-01',snap.d):[]
-$('view').innerHTML='<strong class=mobile>JURI FINANCE</strong><header><div class="pageTitle">'+backArrow()+'<h1>'+(page===0?'Panoramica':pages[page])+'</h1></div>'+tools((page===0&&homeAnnual?homeYears():![1,6].includes(page)&&!(page===5&&studioOpen)?'<input aria-label="Mese" type=month value="'+m+'" onchange="if(this.value){m=this.value;from=to=\'\';render()}">':'')+button('＋ Movimento',()=>edit(),'cta add'))+'</header>'+(db.demo?small('DEMO · dati simulati · esci da Dati'):'')+(snap&&[0,2,4,5].includes(page)&&(residual().length||income(base)>snap.in||spend(base)>snap.out)?small('Saldi ancorati al '+it(snap.d)+'. '+(income(base)>snap.in||spend(base)>snap.out?'⚠ Dettagli oltre il riepilogo, controlla i doppioni.':residual().length?'Dicembre '+snap.d.slice(0,4)+' include totali da dettagliare.':'Riepilogo coperto.')):'')+(free()<0&&known()?small('⚠ Fondi superiori alla liquidità'):'')+[dashboard,movements,analysis,budget,wealth,plans,dataPage][page]()+'<footer>I tuoi soldi. Il tuo tempo. Le tue scelte.</footer>'
+$('view').innerHTML='<strong class=mobile>JURI FINANCE</strong><header><div class="pageTitle">'+backArrow()+'<h1>'+(page===0?'Panoramica':pages[page])+'</h1></div>'+tools((page===0&&extraRange?'':page===0&&homeAnnual?homeYears():![1,6].includes(page)&&!(page===5&&studioOpen)?'<input aria-label="Mese" type=month value="'+m+'" onchange="if(this.value){m=this.value;from=to=\'\';render()}">':'')+visualButton('Dati e impostazioni',glyph(12),()=>jump(6),'settings')+button('＋ Movimento',()=>edit(),'cta add'))+'</header>'+(db.demo?small('DEMO · dati simulati · esci da Dati'):'')+(snap&&[0,2,4,5].includes(page)&&(residual().length||income(base)>snap.in||spend(base)>snap.out)?small('Saldi ancorati al '+it(snap.d)+'. '+(income(base)>snap.in||spend(base)>snap.out?'⚠ Dettagli oltre il riepilogo, controlla i doppioni.':residual().length?'Dicembre '+snap.d.slice(0,4)+' include totali da dettagliare.':'Riepilogo coperto.')):'')+(free()<0&&known()?small('⚠ Fondi superiori alla liquidità'):'')+[dashboard,movements,analysis,budget,wealth,plans,dataPage][page]()+'<footer>I tuoi soldi. Il tuo tempo. Le tue scelte.</footer>'
 if(page===2)for(let section of $('view').querySelectorAll('main > section')){
  const h=section.querySelector('h2')
  if(!h)continue
