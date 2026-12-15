@@ -44,11 +44,12 @@ function valid23(s){
  const ok=(v,max=1e12)=>Number.isFinite(v)&&v>=0&&v<=max
  return s&&typeof s.name==='string'&&s.name.length<=72&&Array.isArray(s.tiers)&&s.tiers.length>0&&s.tiers.length<=40&&s.tiers.every(t=>t&&ok(t.count,10000)&&Number.isInteger(t.count)&&ok(t.fee,1e9)&&ok(t.freq,30)&&ok(t.mins,480)&&t.mins>=1&&[6,12].includes(t.months))&&[s.target,s.other,s.costs,s.tax].every(v=>ok(v))&&ok(s.weeks,52)&&s.weeks>=1&&ok(s.admin,168)&&ok(s.days,7)&&s.days>=1
 }
-function editBusiness23(saved){
+function editBusiness23(saved,copy=false){
  const original=tiers23(),rows=original.length?original:[{months:12,fee:0,count:0,mins:60,freq:1}]
  const completed=Array.from({length:12},(_,i)=>period(shift(today.slice(0,7),-1-i))),available=completed.filter(a=>a.length)
  const source={name:'Scenario studio',tiers:rows,weeks:48,days:5,admin:0,other:0,costs:available.length?Math.max(0,Math.round(sum(available,business)*12/available.length)):0,tax:Math.max(0,target18(next18())),target:0}
  const draft=structuredClone(saved||source),num=(id,label,v,max,min=0,step=1)=>input(id,label,v,'number','min="'+min+'" max="'+max+'" step="'+step+'" required')
+ if(copy)draft.name='Copia · '+draft.name.slice(0,64)
  const card=(t,i)=>'<div class="tier23"><h3>'+(i+1)+' · '+(t.months===12?'Annuale':'Semestrale')+'</h3>'+grid(num('clients23_'+i,'Clienti',t.count,10000)+money('fee23_'+i,'€/mese per cliente',t.fee)+num('sessions23_'+i,'Sedute / settimana',t.freq,30,0,.5)+num('mins23_'+i,'Minuti a seduta',t.mins,480,1))+'</div>'
  function read(){
  const tiers=draft.tiers.map((t,i)=>({months:t.months,count:+val('clients23_'+i),fee:eur('fee23_'+i),freq:+val('sessions23_'+i),mins:+val('mins23_'+i)}))
@@ -79,15 +80,17 @@ function editBusiness23(saved){
  '<div id="groups23">'+draft.tiers.map(card).join('')+'</div>'+tools(button('+ Annuale',()=>add(12))+button('+ Semestrale',()=>add(6)))+
  grid(num('days23','Giorni / settimana',draft.days,7,1)+num('weeks23','Settimane lavorate',draft.weeks,52,1)+num('admin23','Ore extra / settimana',draft.admin,168,0,.25)+money('target23','Obiettivo netto / mese',draft.target)+money('other23','Altri ricavi annui',draft.other)+money('costs23','Costi studio annui',draft.costs)+money('tax23','F24 annui',draft.tax))+
  small('Base proposta per i nuovi scenari · costi medi annualizzati dai '+available.length+' mesi con dati sugli ultimi 12 conclusi e F24 del piano '+next18()+'. Verifica i valori. Il risultato esclude le spese personali e non modifica il piano fiscale.')+
- tools(button('Vedi risultati',()=>{$('box').scrollTop=0})+(saved?button('Elimina',()=>remove(db.studioScenarios,saved)):'')),()=>{
+ tools(button('Vedi risultati',()=>{$('box').scrollTop=0})+(saved&&!copy?button('Elimina',()=>remove(db.studioScenarios,saved)):'')),()=>{
  const x=read()
- if(saved)Object.assign(saved,x);else(db.studioScenarios??=[]).push(x)
+ if(saved&&!copy)Object.assign(saved,x);else(db.studioScenarios??=[]).push(x)
  save('Scenario salvato')
  },'Salva scenario')
  $('box').querySelector('form').oninput=update;update()
 }
 function businessPanel23(){
- return panel('Tariffe e ore di lavoro',small('Confronta prezzi, numero di clienti, ferie e obiettivi senza cambiare i contratti.')+tools(button('Simula lo studio',()=>editBusiness23(),'cta'))+
+ return panel('Tariffe e ore di lavoro',small('Confronta prezzi, numero di clienti, ferie e obiettivi senza cambiare i contratti.')+tools(button('Simula lo studio',()=>editBusiness23(),'cta')+
+ (db.studioScenarios?.length?button('Duplica scenario',()=>compare24(true)):'')+
+ (db.studioScenarios?.length>1?button('Confronta scenari',()=>compare24(false)) :''))+
  (db.studioScenarios?.length?cards17(db.studioScenarios.map(s=>{const r=business23(s);return visualButton(s.name,'<b>'+esc(s.name)+'</b><strong class="'+tone(r.netYear)+'">'+fmt(r.netYear/12)+'</strong>'+small('Netto / mese · '+r.users+' clienti · '+fmt(r.hourly)+'/h'),()=>editBusiness23(s),'tile17')} ).join('')):''))
 }
 function coach23(p){
@@ -95,19 +98,51 @@ function coach23(p){
  const all=flows().filter(x=>!x.virtual),months=[0,-1,-2,-3].map(n=>period(shift(k,n),all)),a=months[0],prior=months.slice(1)
  const title='Suggerimenti · '+monthName(k)
  if(months.some(r=>!r.length))return panel(title,small('Per confrontare il mese concluso servono movimenti anche nei tre mesi precedenti.'))
- const avg=f=>Math.round(sum(prior,f)/3),before=new Map(buckets(prior.flat()))
+ const avg=f=>Math.round(sum(prior,f)/3),before=new Map(buckets(prior.flat().filter(routine)))
  const items=[]
  function tip(label,v,detail,rows){
  items.push(visualButton(label,'<b>'+esc(label)+'</b><strong class="'+tone(v)+'">'+signed(v)+'</strong>'+small(detail+' · Vedi movimenti →'),()=>drill(rows),'tip23'))
  }
- const top=buckets(a).map(([c,v])=>[c,v,Math.round((before.get(c)||0)/3)]).filter(([c,v,b])=>b>0&&v>b).sort((x,y)=>(y[1]-y[2])-(x[1]-x[2]))[0]
+ function routine(x){return x.kind!=='Straordinaria'&&x.c!==other&&group(x.c)!==tax&&!/\bf24\b/i.test(x.c)}
+ const top=buckets(a.filter(routine)).map(([c,v])=>[c,v,Math.round((before.get(c)||0)/3)]).filter(([c,v,b])=>b>0&&v>b).sort((x,y)=>(y[1]-y[2])-(x[1]-x[2]))[0]
  if(top){
  const [c,v,b]=top
- tip(c,b-v,'Impatto sul saldo. Per tornare alla media di '+fmt(b)+' riduci la spesa di '+fmt(v-b)+', se ripetibile',a.filter(x=>cost(x)&&group(x.c)===c))
+ tip(c,b-v,'Spese ordinarie. Per tornare alla media di '+fmt(b)+' riduci la spesa di '+fmt(v-b)+', se ripetibile',a.filter(x=>routine(x)&&cost(x)&&group(x.c)===c))
  }
  const diff=earned(a)-avg(earned)
  if(diff&&avg(earned)>0)tip('Incassi professionali',diff,'Rispetto alla media di '+fmt(avg(earned))+'. Controlla se anticipi o rate spiegano lo scarto',a.filter(x=>x.c===pro).length?a.filter(x=>x.c===pro):prior.flat().filter(x=>x.c===pro))
+ if(db.target>0){
+ const gap=net(a)-db.target
+ tip(gap>=0?'Obiettivo raggiunto':'Risparmio sotto obiettivo',gap,'Saldo di '+fmt(net(a))+' rispetto al traguardo mensile di '+fmt(db.target)+(gap<0?'. Per colmare la differenza servirebbero '+fmt(-gap*7/Number(end(k).slice(-2)))+' in più a settimana, in media':''),a)
+ }
  const d=net(a)-avg(net)
- tip('Saldo mensile',d,'Variazione rispetto alla media di '+fmt(avg(net))+'. '+(d<0?'Verifica le uscite una tantum prima di cambiare budget':'Verifica quanto del miglioramento è stabile'),a)
+ tip('Saldo mensile',d,'Variazione rispetto alla media di '+fmt(avg(net))+'. '+(d<0?'Verifica le uscite una tantum prima di cambiare budget':d>0?'Verifica quanto del miglioramento è stabile':'Saldo in linea con la media'),a)
  return panel(title,small('Ultimo mese concluso del periodo rispetto alla media dei tre precedenti. Gli effetti sul saldo non si sommano.')+'<div class="tips23">'+items.join('')+'</div>')
+}
+
+// Confronto in sola lettura. I valori monetari restano in centesimi.
+function compare24(copy){
+ const list=db.studioScenarios
+ function picker(id,label,index){
+ return '<label>'+label+'<select style="width:100%;min-width:0" id="'+id+'">'+list.map((s,i)=>'<option value="'+i+'" '+(i===index?'selected':'')+'>'+(i+1)+' · '+esc(s.name)+'</option>').join('')+'</select></label>'
+ }
+ function update(){
+ const i=+$('base24').value,j=+$('variant24').value
+ if(i===j){$('diff24').innerHTML=small('Scegli due scenari diversi.');return}
+ const a=business23(list[i]),b=business23(list[j])
+ const hours=v=>v.toLocaleString('it-IT',{maximumFractionDigits:2})+' h'
+ function metric(label,x,y,format,weight=1){
+ const delta=y-x,valid=Number.isFinite(x)&&Number.isFinite(y)
+ const max=Math.max(Math.abs(x),Math.abs(y),1)
+ const bar=(n,color)=>'<div style="background:#e8eaf3;border-radius:8px;margin:6px 0"><div style="height:7px;border-radius:8px;background:'+color+';width:'+Math.abs(n)*100/max+'%"></div></div>'
+ return '<div class="tier23"><b>'+label+'</b><p style="font-size:19px;margin:6px 0" class="'+tone(valid?delta*weight:0)+'">'+(valid?(delta>0?'+':'')+format(delta):'—')+'</p>'+
+ small('A · '+format(x))+(valid?bar(x,'#75B9ED'):'')+small('B · '+format(y))+(valid?bar(y,'#9D90EB'):'')+'</div>'
+ }
+ const cash=(b.netYear-a.netYear)/12,time=b.annualHours-a.annualHours
+ $('diff24').innerHTML='<div class="score23">'+small('B rispetto ad A · stima')+'<strong class="'+tone(cash)+'">'+signed(cash)+'/mese</strong>'+small(time===0?'Stesse ore annue':hours(Math.abs(time))+(time<0?' in meno':' in più')+' all’anno')+'</div>'+
+ small('Scarto B − A. Le barre confrontano i valori assoluti. Costi e F24 sono quelli indicati nei due scenari.')+
+ metric('Netto mensile',a.netYear/12,b.netYear/12,fmt)+metric('Netto orario',a.hourly,b.hourly,fmt)+metric('Ore settimanali',a.weekly,b.weekly,hours,-1)+metric('Ore per giornata',a.perDay,b.perDay,hours,-1)+metric('Fatturato annuo',a.annualRevenue,b.annualRevenue,fmt)+metric('Costi e F24 annui',list[i].costs+list[i].tax,list[j].costs+list[j].tax,fmt,-1)+metric('Clienti',a.users,b.users,String,0)
+ }
+ modal(copy?'Duplica scenario':'Confronta scenari',picker('base24',copy?'Scenario da copiare':'A · Riferimento',0)+(copy?small('Salva la nuova versione con un nome diverso. Lo scenario originale resta invariato.'):picker('variant24','B · Alternativa',list.length-1)+'<div id="diff24" aria-live="polite"></div>'),copy?()=>{const s=list[+$('base24').value];$('box').close();editBusiness23(s,true)}:undefined,'Crea copia')
+ if(!copy){$('base24').onchange=$('variant24').onchange=update;update()}
 }
