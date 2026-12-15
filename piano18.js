@@ -90,8 +90,7 @@ function scenario18(r){
 function cashOption18(){
  const r=fiscal18(next18())
  if(!r.ok)return small('Stime F24 non disponibili. Verifica le ipotesi fiscali.');if(!r.leftJ&&!r.leftN)return ''
- if(scheduled19().some(x=>x.tax&&x.d.startsWith(String(r.y))))return small('F24 già in programma. Verifica la copertura di entrambe le rate. Il modello automatico è escluso per evitare duplicati.')
- const dates=taxEvents18(r)
+ const dates=taxExtras19([...scheduled19(),...pending28()])
  if(!dates.length)return ''
  return '<label class="switch18"><input type="checkbox" id="include18" onchange="refresh18()"> Includi F24 '+r.y+' nella simulazione</label>'+small('Aggiunge solo le scadenze future entro 365 giorni · '+dates.map(x=>it(x.d)+' '+fmt(-x.v)).join(' · ')+'. Verifica i pagamenti con altre categorie.')
 }

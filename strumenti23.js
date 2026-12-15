@@ -67,7 +67,7 @@ function editBusiness23(saved,copy=false){
  function update(){
  try{
  const s=read(),r=business23(s),delta=r.annualRevenue-business23(source).annualRevenue
- const need=thresholds26(s,r,life.monthly,db.target||0)
+ const need=thresholds26(s,r,life.monthly,goal28().quota)
  const change=(r.netYear-business23(saved||source).netYear)/12
  $('live27').innerHTML='<b class="'+tone(r.netYear)+'">'+fmt(r.netYear/12)+'/mese</b> · '+h(r.weekly)+'/sett.'+small(fmt(r.hourly)+'/h · '+r.users+' clienti · '+signed(change)+'/mese dalla base')+small('Per il piano · '+(need.load==null?'verifica le tariffe':need.n+' clienti · '+h(need.load)+'/sett.'))
  $('results23').innerHTML=line('Clienti necessari',need.n??'—','Obiettivo complessivo '+fmt(need.goal)+'/mese')+line('Ore necessarie',need.load==null?'—':h(need.load),'A settimana, mantenendo lo stesso mix di abbonamenti')+
@@ -129,9 +129,10 @@ function coach23(p){
  }
  const diff=earned(a)-avg(earned)
  if(diff&&avg(earned)>0)tip('Incassi professionali',diff,'Rispetto alla media di '+fmt(avg(earned))+'. Controlla se anticipi o rate spiegano lo scarto',a.filter(x=>x.c===pro).length?a.filter(x=>x.c===pro):prior.flat().filter(x=>x.c===pro))
- if(db.target>0){
- const gap=net(a)-db.target
- tip(gap>=0?'Obiettivo raggiunto':'Risparmio sotto obiettivo',gap,'Saldo di '+fmt(net(a))+' rispetto al traguardo mensile di '+fmt(db.target)+(gap<0?'. Per colmare la differenza servirebbero '+fmt(-gap*7/Number(end(k).slice(-2)))+' in più a settimana, in media':''),a)
+ const quota=goal28(k).quota
+ if(quota>0){
+ const gap=net(a)-quota
+ tip(gap>=0?'Obiettivo raggiunto':'Risparmio sotto obiettivo',gap,'Saldo di '+fmt(net(a))+' rispetto al traguardo mensile di '+fmt(quota)+(gap<0?'. Per colmare la differenza servirebbero '+fmt(-gap*7/Number(end(k).slice(-2)))+' in più a settimana, in media':''),a)
  }
  const d=net(a)-avg(net)
  tip('Saldo mensile',d,'Variazione rispetto alla media di '+fmt(avg(net))+'. '+(d<0?'Verifica le uscite una tantum prima di cambiare budget':d>0?'Verifica quanto del miglioramento è stabile':'Saldo in linea con la media'),a)
@@ -151,7 +152,7 @@ function duplicate27(){
 function compare27(focus=-1,fromIndex=-1){
  const list=db.studioScenarios,life=life26()
  const models=list.map((s,i)=>{
- const r=business23(s),t=thresholds26(s,r,life.monthly,db.target||0)
+ const r=business23(s),t=thresholds26(s,r,life.monthly,goal28().quota)
  return {...r,s,i,t,monthly:r.netYear/12,gap:r.netYear/12-t.goal,expenses:s.costs+s.tax}
  })
  const hrs=v=>v.toLocaleString('it-IT',{maximumFractionDigits:2})+' h'
@@ -197,7 +198,7 @@ function history25(rows=flows(),now=today.slice(0,7)){
  return {now,n,keys,first,current,paid,averages,receipts,past}
 }
 function plan25(rate=db.rate20??85){
- const events=scheduled19(rate)
+ const events=[...scheduled19(rate),...pending28()]
  for(const x of taxExtras19(events))events.push({...x,tax:true,expense:-x.v,title:tax})
  return events
 }
@@ -205,17 +206,22 @@ function allowance25(h,events){
  const month=events.filter(e=>e.d.startsWith(h.now)&&e.v<0),planned=new Map()
  for(const e of month)if(e.expense>0)planned.set(e.title,(planned.get(e.title)||0)+e.expense)
  const due=-sum(month,e=>e.v),cover=Math.min(db.fund||0,-sum(month.filter(e=>e.tax),e=>e.v))
- const saving=Math.max(db.target||0,sum(db.goals,x=>Math.min(x.monthly||0,Math.max(0,x.target-x.b))))
- const margin=Math.min(free()+cover,net(h.current)-saving)-due
+ const saving=Math.max(goal28().quota,sum(db.goals,x=>Math.min(x.monthly||0,Math.max(0,x.target-x.b))))
+ let margin=Math.min(free()+cover,net(h.current)-saving)-due
+ const flexible=variable28(h),matched=recurring28(h.past)
+ const fixed=new Map(buckets(h.past.filter(x=>x.kind==='Fissa'&&!matched.has(x)),c=>c))
  const rows=[...new Set([...h.averages.keys(),...h.paid.keys(),...planned.keys()])].map(c=>{
  const avg=h.averages.get(c)||0,paid=h.paid.get(c)||0,due=planned.get(c)||0
- const left=Math.max(0,avg-paid-due)
- return {c,avg,paid,due,left}
+ const rest=Math.max(0,Math.min(avg-paid-due,(flexible.get(c)||0)-paid))
+ const held=c===tax||!h.n?0:Math.min(rest,Math.max(0,Math.round((fixed.get(c)||0)/h.n)-Math.max(0,paid)-due))
+ return {c,avg,paid,due,held,left:rest-held}
  }).sort((a,b)=>b.avg-a.avg||b.paid-a.paid)
+ const held=sum(rows,x=>x.held)
+ margin-=held
  const room=sum(rows,x=>x.c===tax?0:x.left),cap=Math.min(room,Math.max(0,margin))
  const days=+end(h.now).slice(-2)-Number(today.slice(-2))+1
  for(const x of rows)x.share=x.c===tax||!room?0:Math.floor(x.left*cap/room)
- return {rows,margin,cap,daily:Math.floor(cap/days),days,due,cover,saving,room}
+ return {rows,held,margin,cap,daily:Math.floor(cap/days),days,due,cover,saving,room}
 }
 function guide25(full){
  const h=history25(),a=allowance25(h,plan25()),ok=h.n&&liquidKnown()
@@ -229,13 +235,13 @@ function guide25(full){
  return '<div class="tier23">'+line(x.c,fmt(x.avg),'Media mensile netta dei rimborsi',detail)+
  meter17(x.paid+x.due,x.avg,x.paid+x.due>x.avg?'loss':'gain')+
  line('Già speso',fmt(x.paid))+(x.due?line('In programma',fmt(x.due)):'')+
- (x.c===tax?small('F24 gestiti separatamente nel piano fiscale.'):line('Residuo sulla media',signed(x.avg-x.paid-x.due))+line('Quota suggerita',fmt(x.share),'Da oggi a fine mese'))+'</div>'
+ (x.held?line('Fisse stimate',fmt(x.held)):'')+(x.c===tax?small('F24 gestiti separatamente nel piano fiscale.'):line('Residuo sulla media',signed(x.avg-x.paid-x.due))+line('Quota suggerita',fmt(x.share),'Da oggi a fine mese'))+'</div>'
  }).join('')
  modal('Spesa per categoria',intro+small(monthName(h.first)+' – '+monthName(shift(h.now,-1))+'. I mesi con altri movimenti contano anche quando la voce è a zero. Esclusi mesi vuoti, trasferimenti e rettifiche. Tocca una voce per vedere le operazioni.')+
  line('Liquidità libera',fmt(free()),'Al netto di fondi e obiettivi già accantonati')+
  line('Saldo del mese',fmt(net(h.current)),'Solo movimenti effettivi')+line('Risparmio previsto',fmt(a.saving),'Il maggiore fra obiettivo mensile e versamenti previsti sugli obiettivi')+
- line('Uscite in programma',fmt(a.due),'Da domani a fine mese · '+fmt(a.cover)+' coperti dal fondo F24')+
- line('Residui positivi',fmt(a.room),'Esclusi F24')+
+ line('Uscite in programma',fmt(a.due),'Inclusi oggi e arretrati · '+fmt(a.cover)+' coperti dal fondo F24')+
+ line('Spese fisse stimate',fmt(a.held),'Media delle spese classificate fisse ancora da coprire')+line('Residui flessibili',fmt(a.room),'Esclusi F24 e impegni fissi')+
  line('Margine ripartito',fmt(a.cap),'Le quote si riducono in proporzione al residuo di ogni voce, senza contare incassi futuri.')+
  input('search25','Cerca categoria','','search','placeholder="Es. alimentazione"')+'<div id="rows25">'+rows+'</div>'+small(''))
  $('search25').oninput=e=>{
@@ -244,13 +250,13 @@ function guide25(full){
  }
  }
  return panel(title,intro+'<div class="score23">'+small('Ritmo giornaliero suggerito · oggi incluso')+'<strong>'+fmt(a.daily)+'</strong>'+small(fmt(a.cap)+' per i prossimi '+a.days+' giorni oltre alle uscite programmate')+'</div>'+
- (pending.length?line('Da verificare',fmt(spend(pending)),'Scadenze di oggi o arretrate escluse. Registrale per aggiornare il margine.',()=>modal('Scadenze da verificare',upcoming(pending))):'')+
+ (pending.length?line('Da verificare',fmt(spend(pending)),'Oggi e arretrate già riservate sui conti liquidi. Verifica prima di registrare.',()=>modal('Scadenze da verificare',upcoming(pending))):'')+
  (a.margin<0?small('Mancano '+fmt(-a.margin)+' per coprire impegni e risparmio con i fondi e gli incassi attuali.'):'')+
- (full?a.rows.filter(x=>x.share).sort((a,b)=>b.share-a.share).slice(0,3).map(x=>line(x.c,fmt(x.share),'Quota residua · media '+fmt(x.avg))).join(''):'')+
+ (full?line('Impegni del mese',fmt(a.due+a.held),fmt(a.due)+' programmati e '+fmt(a.held)+' fissi stimati')+a.rows.filter(x=>x.share).sort((a,b)=>b.share-a.share).slice(0,3).map(x=>line(x.c,fmt(x.share),'Quota residua · media '+fmt(x.avg))).join(''):'')+
  tools(button('Tutte le categorie',breakdown,'cta')))
 }
 function scenario25(h,rate,q){
- const events=plan25(rate),last=addDays(today,365)
+ const averages=variable28(h),events=plan25(rate),last=addDays(today,365)
  const use=!!(db.use20&&db.gym20),incomes=h.receipts
  const mean=h.n?Math.round(sum(incomes)/h.n):0
  const incomeRef=!h.n?0:q===.5?mean:q<.5?Math.min(mean,incomes[Math.floor((h.n-1)*q)]):Math.max(mean,incomes[Math.ceil((h.n-1)*q)])
@@ -259,9 +265,9 @@ function scenario25(h,rate,q){
  if(start>stop)continue
  const fraction=Number(stop.slice(-2))/Number(end(k).slice(-2)),month=events.filter(e=>e.d.startsWith(k))
  const planned=new Map()
- for(const e of month)if(e.expense>0)planned.set(e.title,(planned.get(e.title)||0)+e.expense)
+ for(const e of month)if(!e.long&&e.expense>0)planned.set(e.title,(planned.get(e.title)||0)+e.expense)
  let extra=0
- for(const [c,avg] of h.averages){
+ for(const [c,avg] of averages){
  if(c===tax||avg<=0)continue
  const done=k===h.now?h.paid.get(c)||0:0
  extra+=Math.max(0,Math.round(avg*fraction)-done-(planned.get(c)||0))
@@ -298,6 +304,6 @@ function outlook25(){
  return panel('Scenari di liquidità',small('Saldo liquido stimato · '+h.n+'/24 mesi di storico')+plot+
  '<div class="tools" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px">'+[30,60,90,180,365].map(d=>button(d+' gg',()=>{$('horizon25').innerHTML=values(d);$('horizon25').previousElementSibling.querySelectorAll('button').forEach(b=>b.classList.toggle('cta',b.textContent===d+' gg'))},d===365?'cta':'').replace('<button ','<button style="padding:8px 1px;font-size:12px;min-width:0" ')).join('')+'</div>'+
  '<div id="horizon25" aria-live="polite">'+values(365)+'</div>'+
- '<details><summary>Come leggere le stime</summary>'+small('I tre scenari mantengono le stesse uscite. Per ogni voce aggiungiamo solo la parte della media non coperta da spese registrate o in programma. Gli F24 seguono il piano disponibile. Le spese stimate sono anticipate a inizio periodo. I fondi restano inclusi nella liquidità totale.')+
+ '<details><summary>Come leggere le stime</summary>'+small('I tre scenari mantengono le stesse uscite. Per ogni voce aggiungiamo solo la parte della media non coperta da spese registrate o in programma. Le rate plurimensili riconosciute per voce, importo e cadenza sono separate dalle medie. F24 per mese di scadenza. Le spese stimate sono anticipate a inizio periodo. I fondi restano inclusi nella liquidità totale.')+
  small(use?'Cambiano solo i rinnovi degli abbonamenti. La percentuale centrale è quella impostata nello studio, non un tasso osservato.':'Gli incassi studio seguono la media dei mesi disponibili nello scenario centrale. Per gli estremi usiamo i quartili basso e alto, mantenendo la media fra i due. Incassi stimati a fine periodo. Le altre entrate contano solo se programmate.')+'</details>'+exposure)
 }

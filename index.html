@@ -114,9 +114,22 @@ progress{appearance:none;height:8px;border:0;background:var(--line);border-radiu
 #box:has(#list27) select{max-width:100%;margin-bottom:10px}
 .quick27{margin:12px 0 18px}.quick27 button{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;text-align:left;width:100%;font-size:13px;background:var(--p);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0}.quick27 span:last-child{min-width:50px;text-align:right}
 #box:has(#live27) .grid{align-items:end}
+.nav28,.today28{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.nav28{background:var(--p);padding:6px;border-radius:20px;gap:4px}
+.nav28 button{background:transparent;color:var(--t);padding:12px 4px;border:none}
+.nav28 button[aria-pressed=true]{background:#08775e;color:white;border-radius:15px}
+@media(min-width:560px){.nav28{grid-template-columns:repeat(4,1fr)}}
+main>[hidden],main>.tools>[hidden]{display:none!important}
+.tile28{display:block;text-align:left;padding:16px;border:0;border-radius:19px;white-space:normal;overflow-wrap:anywhere}
+.tile28 b{display:block;font-size:clamp(16px,4vw,23px);margin:7px 0;letter-spacing:-.4px}
+.mint28{background:#def7ee;color:#08634c}.violet28{background:#eeeaff;color:#504298}.tile28 small{color:inherit}
+.goal28,.more28{padding:10px 15px;background:var(--p);border-radius:18px;margin:12px 0}
+.more28>summary{padding:10px 0;font-weight:650}
+@media(max-width:480px){.tile28{padding:13px 10px}.more28[open]{padding:6px}}
+@media(max-width:540px){main:has(.today28) .figure{padding:10px}main:has(.today28) .cash{margin:6px 0;padding:12px}main:has(.today28) .wallet .balance{padding:9px}main:has(.today28) .figures{margin-bottom:6px}.today28{margin:8px 0}.goal28{margin:6px 0;padding:4px 12px}}
 </style>
 <aside id=nav></aside><main id=view></main><dialog id=box></dialog><div role=status id=msg></div><input hidden type=file id=file>
-<script src="./piano18.js"></script><script src="./equilibrio26.js"></script><script src="./strumenti23.js"></script><script src="./sync21.js"></script><script src="./studio20.js"></script><script src="./piano19.js"></script><script>
+<script src="./piano18.js"></script><script src="./equilibrio26.js"></script><script src="./oggi28.js"></script><script src="./strumenti23.js"></script><script src="./sync21.js"></script><script src="./studio20.js"></script><script src="./piano19.js"></script><script>
 'use strict'
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pad=x=>String(x).padStart(2,'0'),iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),today=iso(new Date()),shift=(m,i)=>iso(new Date(+m.slice(0,4),+m.slice(5,7)-1+i,1)).slice(0,7),end=m=>iso(new Date(+m.slice(0,4),+m.slice(5,7),0)),it=d=>d.split('-').reverse().join('/'),fmt=v=>Number.isFinite(v)?(v/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'}):'—',pct=(x,y)=>y?(100*x/y).toFixed(1).replace('.',',')+'%':'—',sum=(a,f=x=>x)=>a.reduce((s,x)=>s+f(x),0),uid=()=>crypto.randomUUID(),months='Gen Feb Mar Apr Mag Giu Lug Ago Set Ott Nov Dic'.split(' ')
 const pro='Incassi professionali',gift='Regali ricevuti',tax='Tasse e F24',work='Studio',home='Casa e immobili',fun='Intrattenimento',food='Alimentazione',care='Cura personale',other='Da verificare',cats=[pro,gift,'Altre entrate','Rendimenti',tax,other]
@@ -181,6 +194,7 @@ for(const u of Object.values(b.years)){
  for(const k of ['ded18','base18','ai18','at18','jun18','nov18'])if(u[k]!=null&&(!num(u[k])||u[k]<0))throw Error('Importi fiscali non validi')
  if((u.jun18==null)!==(u.nov18==null))throw Error('Scadenze incomplete')
 }
+if(b.savings28!=null&&(typeof b.savings28!=='object'||Array.isArray(b.savings28)||Object.entries(b.savings28).some(([k,v])=>!/^\d{4}$/.test(k)||!Number.isSafeInteger(v)||v<0)))throw Error('Obiettivi annuali non validi')
 if(b.freedom26!=null&&!validFreedom26(b.freedom26))throw Error('Ipotesi non valide')
 if(b.studioScenarios!=null&&(!Array.isArray(b.studioScenarios)||!b.studioScenarios.every(valid23)))throw Error('Scenari studio non validi')
 if(b.gym20)b.gym20=gym20(b.gym20)
@@ -321,7 +335,7 @@ if(!a.some(x=>x.virtual))for(let x of a.filter(x=>cost(x)>0)){
 }
 let fy=next18(),fr=fiscal18(fy),gap=(fr.ok?fr.total:0)-fr.paidOut-(db.fund||0)
 if(a.some(x=>x.virtual))res.push([1e10,'Riepilogo parziale', 'Da attribuire in entrata '+fmt(income(a.filter(x=>x.virtual)))+' e in uscita '+fmt(spend(a.filter(x=>x.virtual))),()=>drill(a)])
-if(gap>0)res.push([gap,'F24 '+fy+' · fondo da integrare',fmt(gap)+' secondo la stima annuale',()=>{pay18=fy;jump(5)}])
+if(gap>0)res.push([gap,'F24 '+fy+' · fondo da integrare',fmt(gap)+' secondo la stima annuale',()=>{pay18=fy;tab28='Fisco';jump(5)}])
 let extra=spend(a.filter(x=>x.kind==='Straordinaria'))
 if(extra)res.push([extra,'Spese straordinarie',fmt(extra)+' nel mese',()=>drill(a.filter(x=>x.kind==='Straordinaria'))])
 if(a.length&&prev.length&&net(a)<net(prev)&&income(a)>income(prev))res.push([net(prev)-net(a),'Incassi in aumento, risparmio in calo',fmt(net(a)-net(prev))+' rispetto al mese prima',()=>jump(2)])
@@ -503,8 +517,8 @@ const [lo,hi]=extraDates(),previous=range(flows(),addDays(lo,-(dayNum(hi)-dayNum
 let y=range(flows(),yr+'-01-01',stop),a=extraRange?range(flows(),lo,hi):homeAnnual?y:period(m),prev=extraRange?previous:homeAnnual?range(flows(),(+yr-1)+'-01-01',(+yr-1)+stop.slice(4)):period(shift(m,-1)),budget=sum(db.bud,b=>homeAnnual?(b.annual??b.b*12):b.b),used=spend(a.filter(x=>db.bud.some(b=>b.n===group(x.c)))),w={
 Flussi:()=>'<div class=pair>'+(extraRange?intervalChart(a):flowsPanel())+spendingRing(a)+'</div>',
 Sintesi:()=>panel(homeAnnual?'Riepilogo '+yr:'Dentro il mese',line('Studio · incassi attribuiti',fmt(earned(a)))+line('Entrate da dettagliare',fmt(income(a.filter(x=>x.virtual))))+line('Uscite da dettagliare',fmt(spend(a.filter(x=>x.virtual))))+line('Regali ricevuti',fmt(gifts(a)))+line('Costi professionali',fmt(business(a)))+line('Spese personali classificate',fmt(personal(a.filter(x=>!x.virtual&&x.c!==other))))+line('F24 registrati',fmt(fees(a)))+(extraRange?'':line(homeAnnual?'Budget annuo residuo':'Budget mensile residuo',fmt(budget-used),'Solo categorie con budget')+bar(used,budget))+line('Patrimonio stimato oggi',known()?fmt(worth()):'Da completare')+line('Fondo fiscale',fmt(db.fund||0))+db.goals.map(x=>line(x.n,fmt(x.b),pct(x.b,x.target))).join('')),
-Segnali:()=>extraRange?'':homeAnnual?panel('Bilancio '+yr,line('Tasso di risparmio',pct(net(y),income(y)))+line('Mesi con movimenti',new Set(y.map(x=>x.d.slice(0,7))).size)+line('Ultimo movimento',it(y.map(x=>x.d).sort().at(-1)||'—'))):guide25(false)+coach23(m)+panel('Da tenere d’occhio',insights(m)),Scadenze:()=>db.plans.length?panel('In programma',upcoming()):'',Recenti:()=>panel('Ultime operazioni',list([...a].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5))+button('Vedi tutte',()=>drill(a),'plain'))}
-return (!db.rows.length?panel('Parti dai tuoi dati',tools(button('Ripristina JSON',()=>pick(true),'cta')+button('Importa CSV',()=>pick(false))+button('Apri demo',()=>{location.hash='demo';location.reload()}))):'')+cashHero(y)+(!db.hidden.includes('Scadenze')?nextBills():'')+homeSwitch()+figures(a,prev,!extraRange&&!homeAnnual&&m===today.slice(0,7)&&today<end(m),extraRange?'periodo':homeAnnual?'anno':'mese')+'<div class="overview">'+('<b class="'+tone(net(a))+'">Risparmio '+pct(net(a),income(a))+'</b>')+' · Ultima operazione '+it(a.map(x=>x.d).sort().at(-1)||'—')+'</div>'+(!db.widgets.includes('Flussi')||db.hidden.includes('Flussi')?summary15():'')+db.widgets.filter(k=>!db.hidden.includes(k)).map(k=>k==='Flussi'?w[k]()+summary15():k==='Sintesi'?'<section><details class="fold"><summary>'+ (extraRange?'Dettagli periodo':homeAnnual?'Dettagli annuali':'Dettagli del mese')+'</summary>'+w[k]()+'</details></section>':w[k]()).join('')}
+Segnali:()=>extraRange?'':homeAnnual?panel('Bilancio '+yr,line('Tasso di risparmio',pct(net(y),income(y)))+line('Mesi con movimenti',new Set(y.map(x=>x.d.slice(0,7))).size)+line('Ultimo movimento',it(y.map(x=>x.d).sort().at(-1)||'—'))):coach23(m)+panel('Da tenere d’occhio',insights(m)),Scadenze:()=>db.plans.length?panel('In programma',upcoming()):'',Recenti:()=>panel('Ultime operazioni',list([...a].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5))+button('Vedi tutte',()=>drill(a),'plain'))}
+return (!db.rows.length?panel('Parti dai tuoi dati',tools(button('Ripristina JSON',()=>pick(true),'cta')+button('Importa CSV',()=>pick(false))+button('Apri demo',()=>{location.hash='demo';location.reload()}))):'')+cashHero(y)+(!db.hidden.includes('Scadenze')?nextBills():'')+homeSwitch()+figures(a,prev,!extraRange&&!homeAnnual&&m===today.slice(0,7)&&today<end(m),extraRange?'periodo':homeAnnual?'anno':'mese')+'<div class="overview">'+('<b class="'+tone(net(a))+'">Risparmio '+pct(net(a),income(a))+'</b>')+' · Ultima operazione '+it(a.map(x=>x.d).sort().at(-1)||'—')+'</div>'+(!extraRange&&!homeAnnual&&m===today.slice(0,7)?summary28():'')+'<details class="fold more28"><summary>Grafici, movimenti e dettagli</summary>'+(!db.widgets.includes('Flussi')||db.hidden.includes('Flussi')?summary15():'')+db.widgets.filter(k=>!db.hidden.includes(k)).map(k=>k==='Flussi'?w[k]()+summary15():k==='Sintesi'?'<section><details class="fold"><summary>'+ (extraRange?'Dettagli periodo':homeAnnual?'Dettagli annuali':'Dettagli del mese')+'</summary>'+w[k]()+'</details></section>':w[k]()).join('')+'</details>'}
 function widgets(){modal('Home',db.widgets.map((k,i)=>line(k,db.hidden.includes(k)?'Nascosto':'Visibile', '',()=>{db.hidden=db.hidden.includes(k)?db.hidden.filter(t=>t!==k):[...db.hidden,k];save()})+(i?button('↑ Sposta in alto',()=>{db.widgets.splice(i,1);db.widgets.splice(i-1,0,k);save()},'plain'):'')).join('')+small('Tocca il nome per nascondere o mostrare.'))}
 function movements(){
 let a=[...db.rows,...filter.virtual||[]].filter(x=>(!filter.ids||filter.ids.includes(x.id))&&(!filter.l||x.d>=filter.l)&&(!filter.h||x.d<=filter.h)&&(!filter.q||x.q)&&(!filter.a||[x.a,x.z].includes(filter.a))&&(!filter.c||x.c===filter.c)&&(!filter.t||x.t===filter.t)&&(!filter.s||[x.c,x.n,x.desc,x.tag,x.kind,x.need,x.v/100,x.o?.Categoria].join(' ').toLowerCase().includes(filter.s.toLowerCase()))).sort((a,b)=>b.d.localeCompare(a.d))
@@ -655,7 +669,7 @@ for(let x of [...actual()].sort((a,b)=>a.d.localeCompare(b.d)))if(x.t==='Uscita'
 let total=0,s=[...groups].map(([k,a])=>{let x=a.at(-1),v=-x.v,old=-a.at(-2)?.v,monthly=new Set(a.map(x=>x.d.slice(0,7))).size>=3,b=v*(monthly?12:1);total+=b
 return line(k,fmt(b)+'/anno',a.length+' addebiti · '+fmt(spend(a))+' storici · ipotesi '+(monthly?'mensile':'annuale')+(v>old?' · ultimo aumento '+fmt(v-old):''),()=>drill(a))+button('Programma rinnovo',()=>{edit(template(x,monthly?'Mensile':'Annuale'),false,true)},'plain')}).join('')
 return panel('Ricorrenze possibili',small('Ipotesi su ultimo addebito. Mensile da 3 mesi distinti, altrimenti annuale. Verifica servizi cessati o sovrapposti.')+line('Costo stimato',fmt(total/12)+'/mese',fmt(total)+'/anno · '+hours(total/12)+'/mese · '+pct(total/12,sum(db.bud,b=>b.b))+' del budget')+s)}
-function budget(){return guide25(true)+tools(button('Mensile',()=>{annual=false;render()},annual?'':'cta')+button('Annuale',()=>{annual=true;render()},annual?'cta':'')+button('+ Budget',()=>budgetEdit()))+panel('Quanto resta',small('Tocca un gruppo per modificarlo. Cumulativo da gennaio.')+budgetRows()+line('Fuori budget',fmt(spend(period(annual?year():m).filter(x=>!db.bud.some(b=>b.n===group(x.c))))),'Include F24 e voci non dettagliate')+line('Margine sul risparmio mensile',fmt(net(period(m))-(db.target||0)),'Flusso del mese meno obiettivo',()=>modal('Obiettivo mensile',money('tg','Risparmio desiderato',db.target),()=>{db.target=eur('tg');save()})))+recurring()}
+function budget(){return goalCard28()+guide25(true)+tools(button('Mensile',()=>{annual=false;render()},annual?'':'cta')+button('Annuale',()=>{annual=true;render()},annual?'cta':'')+button('+ Budget',()=>budgetEdit()))+panel('Quanto resta',small('Tocca un gruppo per modificarlo. Cumulativo da gennaio.')+budgetRows()+line('Fuori budget',fmt(spend(period(annual?year():m).filter(x=>!db.bud.some(b=>b.n===group(x.c))))),'Include F24 e voci non dettagliate')+line('Margine sul risparmio mensile',fmt(net(period(m))-goal28(m).quota),'Flusso del mese meno obiettivo',()=>goal28(m).target?editGoal28():modal('Obiettivo mensile',money('tg','Risparmio desiderato',db.target),()=>{db.target=eur('tg');save()})))+recurring()}
 function account(x={}){
 modal('Conto',input('ac','Nome',x.n,'text','required')+sel('ak','Tipo',['Liquido','Investimento','Risparmio'],x.k)+money('ab','Saldo iniziale o saldo alla data',x.b)+input('ad','Data saldo facoltativa · fine giornata',x.asof,'date','max="'+today+'"')+small('Se indichi una data, solo i movimenti successivi modificano questo saldo.')+(x.n?chart(m,x)+button('Storico',()=>{$('box').close();filter={a:x.n};jump(1)}):''),()=>{let n=val('ac');if(!n||db.accounts.some(a=>a!==x&&a.n===n))throw Error('Nome già presente o vuoto');if(x.n)for(let r of [...db.rows,...db.plans]){if(r.a===x.n)r.a=n;if(r.z===x.n)r.z=n}Object.assign(x,{n,b:val('ab')?eur('ab'):null,k:val('ak'),asof:val('ad')});if(!db.accounts.includes(x))db.accounts.push(x);save()})}
 function item(goal,x={}){
@@ -737,7 +751,7 @@ function scheduled19(rate=db.rate20??85){
  }else x.d=addDays(x.d,7*Math.floor((dayNum(today)-dayNum(x.d))/7))
  }
  while(x.d<=tail){
- if(x.d>today)events.push({d:x.d,v:delta,tax:x.c===tax&&x.t==='Uscita',income:x.t==='Entrata',expense:cost(x),title:x.c||x.t})
+ if(x.d>today)events.push({d:x.d,v:delta,long:intervals[x.repeat]>1,tax:x.c===tax&&x.t==='Uscita',income:x.t==='Entrata',expense:cost(x),title:x.c||x.t})
  if(!repeats(x))break
  x.d=advance(x)
  }
@@ -754,7 +768,7 @@ function forecast15(){
  const inputs=avg.count===3?{ordinary:avg.ordinary,receipts:db.use20&&db.gym20?0:avg.receipts,buffer:0,monthsDown:1,drop:0}:{}
  const unpaid=db.plans.filter(x=>x.d<=today&&x.t==='Uscita')
  return small(db.gym20&&db.use20?'Incassi ASD e scadenze da domani. '+(avg.count===3?'Spese integrate con la media dei 3 mesi conclusi.':'Solo spese programmate.'):avg.count===3?'Scadenze da domani integrate con le medie degli ultimi 3 mesi conclusi. Verifica le ipotesi prima di usare il margine.':'Solo scadenze da domani. Storico parziale, aggiungi le spese mancanti in Modifica scenario.')+
- (unpaid.length?line('Da verificare',fmt(spend(unpaid)),unpaid.length+' uscite con scadenza oggi o passata escluse dal calcolo'): '')+
+ (unpaid.length?line('Da verificare',fmt(spend(unpaid)),unpaid.length+' uscite con scadenza oggi o passata già riservate sui conti liquidi'): '')+
  taxOption+tools(button('Modifica scenario',assumptions19,'cta')+button('Simula un acquisto',()=>{
  modal('Simula un acquisto',money('futurePrice','Prezzo in euro',0)+input('futureDate','Quando',addDays(today,1),'date')+small('Prova temporanea. Nessuna registrazione.'),()=>{
  let price=eur('futurePrice'),d=val('futureDate')
@@ -766,7 +780,7 @@ function forecast15(){
 }
 function summary15(){
  let plans=db.plans.filter(recurringExpense),annual=sum(plans,x=>-x.v*(intervals[x.repeat]?12/intervals[x.repeat]:52))
- return '<div class="summary15">'+[['Liquidità a 30 giorni',liquidKnown()?fmt(futureCash()[1].b):'—','Stima · solo pianificati',()=>jump(5)],['Spese ricorrenti',fmt(annual/12)+'/mese',fmt(annual)+'/anno · stima',recurringDialog],['Patrimonio netto',known()?fmt(worth()):'—','Stima attuale',()=>jump(4)]].map(([k,v,d,fn])=>visualButton(k,small(k)+'<strong>'+v+'</strong>'+small(d+' ›'),fn)).join('')+'</div>'
+ return '<div class="summary15">'+[['Liquidità a 30 giorni',liquidKnown()?fmt(futureCash()[1].b):'—','Stima · solo pianificati',()=>{tab28='Previsioni';jump(5)}],['Spese ricorrenti',fmt(annual/12)+'/mese',fmt(annual)+'/anno · stima',recurringDialog],['Patrimonio netto',known()?fmt(worth()):'—','Stima attuale',()=>jump(4)]].map(([k,v,d,fn])=>visualButton(k,small(k)+'<strong>'+v+'</strong>'+small(d+' ›'),fn)).join('')+'</div>'
 }
 function gauge15(t,f){
  if(t<=0)return small('Nessun residuo previsto')
@@ -838,6 +852,14 @@ $('nav').innerHTML='<strong><svg width=32 height=34 viewBox="0 0 32 34"><path fi
 if(hidden23()){$('view').innerHTML=screened23();return}
 let snap=db.snapshot,base=snap?range(actual(),snap.d.slice(0,7)+'-01',snap.d):[]
 $('view').innerHTML='<strong class=mobile>JURI FINANCE</strong><header><div class="pageTitle">'+backArrow()+'<h1>'+(page===0?'Panoramica':pages[page])+'</h1></div>'+tools((page===0&&extraRange?'':page===0&&homeAnnual?homeYears():![1,6].includes(page)&&!(page===5&&studioOpen)?'<input aria-label="Mese" type=month value="'+m+'" onchange="if(this.value){m=this.value;from=to=\'\';render()}">':'')+eye23()+visualButton('Dati e impostazioni',glyph(12),()=>jump(6),'settings')+visualButton('Nuovo movimento','<span>＋ Movimento</span>',()=>edit(),'cta add'))+'</header>'+(db.demo?small('DEMO · dati simulati · esci da Dati'):'')+(snap&&[0,2,4,5].includes(page)&&(residual().length||income(base)>snap.in||spend(base)>snap.out)?small('Saldi ancorati al '+it(snap.d)+'. '+(income(base)>snap.in||spend(base)>snap.out?'⚠ Dettagli oltre il riepilogo, controlla i doppioni.':residual().length?'Dicembre '+snap.d.slice(0,4)+' include totali da dettagliare.':'Riepilogo coperto.')):'')+(free()<0&&known()?small('⚠ Fondi superiori alla liquidità'):'')+[dashboard,movements,analysis,budget,wealth,plans,dataPage][page]()+'<footer>I tuoi soldi. Il tuo tempo. Le tue scelte.</footer>'
+if(page===0){
+ const main=$('view'),more=main.querySelector('.more28')
+ if(more){
+ for(const el of main.querySelectorAll(':scope > .overview,:scope > .subnav'))more.before(el)
+ if(extraRange||homeAnnual||m!==today.slice(0,7))more.open=true
+ }
+}
+if(page===5)planning28()
 if(page===2)for(let section of $('view').querySelectorAll('main > section')){
  const h=section.querySelector('h2')
  if(!h)continue

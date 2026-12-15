@@ -1,11 +1,14 @@
 // One event stream for the calendar, the curve and the daily low.
 function taxExtras19(events){
  const r=fiscal18(next18())
- if(!r.ok||events.some(e=>e.tax&&e.d.startsWith(String(r.y))))return []
- return taxEvents18(r).filter(x=>!events.some(e=>e.tax&&e.d.slice(0,7)===x.d.slice(0,7)))
+ if(!r.ok)return []
+ return taxEvents18(r).map(x=>{
+ const planned=sum(events.filter(e=>e.tax&&(e.period||e.d.slice(0,7))===x.d.slice(0,7)),e=>Math.max(0,-e.v))
+ return {...x,v:Math.min(0,x.v+planned)}
+ }).filter(x=>x.v<0)
 }
 function model19({price=0,date='',drop=0,monthsDown=0,buffer=0,ordinary=0,receipts=0,withTax=false}={},stream){
- const events=stream??scheduled19(),now=today.slice(0,7),last=addDays(today,365),dec=today.slice(0,4)+'-12-31'
+ const events=stream??[...scheduled19(),...pending28()],now=today.slice(0,7),last=addDays(today,365),dec=today.slice(0,4)+'-12-31'
  if(withTax)for(const e of taxExtras19(events))events.push({...e,tax:true,expense:-e.v,title:'F24 simulato'})
  const buckets=new Map(),start=liquid(),goals=reserved()-(db.fund||0)
  for(let i=1;i<=365;i++){
@@ -13,14 +16,14 @@ function model19({price=0,date='',drop=0,monthsDown=0,buffer=0,ordinary=0,receip
  if(!buckets.has(k))buckets.set(k,{k,dates:[],entries:[],spent:0,incoming:0})
  buckets.get(k).dates.push(d)
  }
- for(const e of events)buckets.get(e.d.slice(0,7)).entries.push(e)
+ for(const e of events)if(!e.pending)buckets.get(e.d.slice(0,7)).entries.push(e)
  const calendar=[...buckets.values()]
  for(const [i,row] of calendar.entries()){
  const {k,dates,entries}=row,days=+end(k).slice(-2),portion=dates.length/days
  const loss=i<monthsDown?drop:0
  for(const e of entries)if(e.income)e.v=Math.round(e.v*(100-loss)/100)
  const planned=sum(entries,e=>e.income?e.v:0)
- const outgoing=sum(entries,e=>!e.tax&&e.expense>0?e.expense:0)
+ const outgoing=sum(entries,e=>!e.long&&!e.tax&&e.expense>0?e.expense:0)
  const supplement=Math.max(0,Math.round(receipts*portion*(100-loss)/100)-planned)
  const extra=Math.max(0,Math.round(ordinary*portion)-outgoing)
  if(extra)entries.push({d:dates[0],v:-extra,expense:extra,title:'Spesa ordinaria aggiuntiva'})
@@ -31,7 +34,7 @@ function model19({price=0,date='',drop=0,monthsDown=0,buffer=0,ordinary=0,receip
  row.incoming=sum(entries,e=>e.income?e.v:0)
  row.full=dates.length===days
  }
- let cash=start,fund=db.fund||0,min=start-goals-fund-buffer,low=today,yearEnd=start
+ let cash=start+sum(events.filter(x=>x.pending),x=>x.v),fund=Math.max(0,(db.fund||0)+sum(events.filter(x=>x.pending&&x.tax),x=>x.v)),min=cash-goals-fund-buffer,low=today,yearEnd=start
  const points=[{d:today,b:start,days:0}]
  for(const row of calendar){
  let idx=0
@@ -52,8 +55,8 @@ function model19({price=0,date='',drop=0,monthsDown=0,buffer=0,ordinary=0,receip
  return {min,low,yearEnd,points,calendar}
 }
 function defaults19(){
- const now=today.slice(0,7),rows=[1,2,3].map(i=>period(shift(now,-i)))
- return {receipts:Math.round(sum(rows,earned)/3),ordinary:Math.max(0,Math.round(sum(rows,a=>spend(a.filter(x=>x.c!==tax&&x.kind!=='Straordinaria')))/3)),count:rows.filter(a=>a.length).length}
+ const now=today.slice(0,7),rows=[1,2,3].map(i=>period(shift(now,-i))),matched=recurring28(rows.flat())
+ return {receipts:Math.round(sum(rows,earned)/3),ordinary:Math.max(0,Math.round(sum(rows,a=>spend(a.filter(x=>!matched.has(x)&&x.c!==tax&&x.kind!=='Straordinaria')))/3)),count:rows.filter(a=>a.length).length}
 }
 function options19(){
  const el=$('future15')
