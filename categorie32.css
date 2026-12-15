@@ -38,3 +38,13 @@ section:has(.tabs32) summary{cursor:pointer;padding:12px 0;font-weight:600}
 .open32 button:after{content:'  ›'}
 @media(min-width:851px){.sheet31 .open32{grid-column:2;grid-row:4}}
 @media(max-width:365px){.amount32 b{display:block}.head32{font-size:14px}}
+.period33,.range33{display:flex;align-items:center;justify-content:space-between}
+.period33{background:var(--bg);border-radius:14px;padding:4px;gap:2px}
+.period33 button,.range33 .step33{border:0;background:transparent;box-shadow:none;color:var(--m);min-width:0;padding:9px 5px}
+.period33 button{font-size:13px;flex:1 1 auto;min-height:40px}
+.period33 .chosen33{background:var(--navy31);color:white;border-radius:11px}
+.dark .period33 .chosen33{background:var(--mint30);color:var(--g)}
+.range33{margin:12px 0 8px;text-align:center}
+.range33 b{font-size:16px}
+.range33 .step33{font-size:26px;line-height:1;width:44px;color:var(--t)}
+@media(max-width:365px){.period33 button{font-size:12px;padding-inline:2px}.range33 small{font-size:11px}}

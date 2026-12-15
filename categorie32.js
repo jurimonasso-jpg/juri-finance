@@ -85,9 +85,19 @@ function open32(select,paint){
  search.onkeydown=e=>{if(e.key==='Enter'&&out.children.length===1)out.querySelector('button')?.click()}
  show();dialog.showModal();dialog.querySelector('button').focus()
 }
-function budget32(k,incoming){
- const h=history25(flows(),k>today.slice(0,7)?today.slice(0,7):k),value=incoming?inc:cost
- const current=period(k,flows().filter(x=>!x.virtual))
+let length33=1
+function window33(k,size){
+ const offset=(Number(k.slice(5,7))-1)%size
+ const start=shift(k,-offset),last=shift(start,size-1)
+ const lo=start+'-01',hi=end(last)
+ const label=size===1?monthName(start):size===12?start.slice(0,4):monthName(start)+' – '+monthName(last)
+ return {start,lo,hi,label,dates:it(lo)+' – '+it(hi),size}
+}
+function budget32(k,incoming,size=length33){
+ const span=window33(k,size),rows=flows().filter(x=>!x.virtual)
+ const ref=span.start>today.slice(0,7)?today.slice(0,7):span.start
+ const h=history25(rows,ref),value=incoming?inc:cost
+ const current=range(rows,span.lo,span.hi)
  const keys=new Map()
  for(const [rows,field] of [[h.past,'past'],[current,'real']]){
  for(const x of rows){
@@ -100,8 +110,8 @@ function budget32(k,incoming){
  }
  }
  const list=Array.from(keys.values())
- for(const item of list)for(const obj of [item,...item.children.values()])obj.est=h.n?Math.max(0,Math.round(obj.past/h.n)):null
- return {n:h.n,list:list.sort((a,b)=>Math.max(b.est,b.real)-Math.max(a.est,a.real))}
+ for(const item of list)for(const obj of [item,...item.children.values()])obj.est=h.n?Math.max(0,Math.round(obj.past*size/h.n)):null
+ return {span,history:h.keys,n:h.n,list:list.sort((a,b)=>Math.max(b.est,b.real)-Math.max(a.est,a.real))}
 }
 function bar32(item,incoming){
  const {real,est,name}=item,ratio=est?Math.max(0,real/est):0
@@ -114,18 +124,26 @@ function bar32(item,incoming){
  (gap?small(gap):'')+'</div>'
 }
 function compare32(k,incoming){
- const {n,list}=budget32(k,incoming)
+ const {span,history,n,list}=budget32(k,incoming)
+ const status=span.lo>today?'Periodo futuro':span.hi>today?'Reale al '+it(today):'Periodo concluso'
+ const note=status+' · stima per '+(span.size===1?'il mese intero':span.size+' mesi')
+ const arrows=[-1,1].map(d=>visualButton(d<0?'Periodo precedente':'Periodo successivo',d<0?'‹':'›',()=>{
+ m=shift(k,d*span.size);from=to='';render()
+ },'step33'))
+ const periodNav='<div class="range33">'+arrows[0]+'<div><b>'+span.label+'</b>'+small(span.dates)+'</div>'+arrows[1]+'</div>'
+
  const parts=list.map(item=>{
- const detail=()=>modal(item.name,small(monthName(k)+' · '+(incoming?'Incassi':'Spese nette'))+bar32(item,incoming)+
+ const detail=()=>modal(item.name,small(span.dates+' · '+(incoming?'Incassi':'Spese nette'))+small(note)+bar32(item,incoming)+
  (item.rows.length?button('Vedi movimenti',()=>drill(item.rows),'cta'):'')+
  (item.children.size>1?[...item.children.values()].sort((a,b)=>b.real-a.real).map(x=>x.rows.length?visualButton(x.name,bar32(x,incoming),()=>drill(x.rows),'detail32'):bar32(x,incoming)).join(''):''))
  return visualButton(item.name,bar32(item,incoming),detail,'detail32')
  })
- return small(monthName(k)+' · stima mensile su '+n+'/24 mesi con movimenti')+
+ return periodNav+small(note)+(n?'':small('Storico precedente insufficiente per stimare il periodo.'))+
  (parts.length?parts.slice(0,4).join('')+(parts.length>4?'<details><summary>Altre categorie ('+(parts.length-4)+')</summary>'+parts.slice(4).join('')+'</details>':''):small('Nessun movimento disponibile'))+
- '<details><summary>Come viene calcolata la stima?</summary>'+small('Media dei mesi conclusi precedenti disponibili, fino a 24. Una voce assente in un mese con altri movimenti vale zero. Per i mesi futuri lo storico termina con l’ultimo mese concluso. Esclusi trasferimenti, rettifiche e riepiloghi senza dettaglio. I rimborsi riducono le spese. Una media nulla o negativa non genera una percentuale.')+'</details>'
+ '<details><summary>Come viene calcolata la stima?</summary>'+(n?small('Base della stima · '+n+'/24 mesi con movimenti, da '+monthName(history[0])+' a '+monthName(history.at(-1))+'.'):'')+small('Media mensile prima del periodo selezionato, moltiplicata per '+span.size+'. Una voce assente in un mese con altri movimenti vale zero. Per i mesi futuri lo storico termina con l’ultimo mese concluso. Esclusi trasferimenti, rettifiche e riepiloghi senza dettaglio. I rimborsi riducono le spese. Una media nulla o negativa non genera una percentuale.')+'</details>'
 }
 let incomeView32=false
 function panel32(k){
- return panel('Reale e stimato','<div class="tabs32">'+[false,true].map(v=>button(v?'Incassi':'Spese',()=>{incomeView32=v;render()},incomeView32===v?'cta':'')).join('')+'</div>'+compare32(k,incomeView32))
+ return panel('Reale e stimato','<div class="tabs32">'+[false,true].map(v=>button(v?'Incassi':'Spese',()=>{incomeView32=v;render()},incomeView32===v?'cta':'')).join('')+'</div>'+
+ '<div class="period33" role="group" aria-label="Durata del confronto">'+[[1,'Mese'],[3,'Trimestre'],[6,'Semestre'],[12,'Anno']].map(([size,label])=>button(label,()=>{length33=size;render()},length33===size?'chosen33':'').replace('<button ','<button aria-pressed="'+(length33===size)+'" ')).join('')+'</div>'+compare32(k,incomeView32))
 }
