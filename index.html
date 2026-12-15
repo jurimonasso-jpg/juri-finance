@@ -165,7 +165,7 @@ main>[hidden],main>.tools>[hidden]{display:none!important}
 .fund29 label{margin-top:14px}
 @media(max-width:370px){.simple29 .entry29{font-size:13px;gap:6px;grid-template-columns:32px minmax(0,1fr) auto}.ic29{width:32px;height:32px}.entry29 small,.boxes29 small{font-size:12px}.boxes29>div{padding:10px}}
 @media(min-width:850px){section:has(>.simple29){max-width:100%}.simple29{max-width:560px;margin:18px auto}}
-</style><link rel="stylesheet" href="./stile30.css">
+</style><link rel="stylesheet" href="./stile30.css"><link rel="stylesheet" href="./home31.css"><script src="./home31.js"></script>
 <aside id=nav></aside><main id=view></main><dialog id=box></dialog><div role=status id=msg></div><input hidden type=file id=file>
 <script src="./piano18.js"></script><script src="./equilibrio26.js"></script><script src="./schede29.js"></script><script src="./oggi28.js"></script><script src="./strumenti23.js"></script><script src="./sync21.js"></script><script src="./studio20.js"></script><script src="./piano19.js"></script><script>
 'use strict'
@@ -850,7 +850,7 @@ if(!obj.encrypted)return obj
 let p=prompt('Password del backup')
 if(!p)throw Error('Ripristino annullato')
 try{let k=await derive(p,new Uint8Array(obj.salt)),buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(obj.iv)},k,new Uint8Array(obj.data));return JSON.parse(new TextDecoder().decode(buf))}catch{throw Error('Password errata o file danneggiato')}}
-const pages=['Home','Movimenti','Analisi','Budget','Patrimonio','Pianificazione','Dati'],icons=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M3 7H21L16 2M21 17H3L8 22','M4 20V12M12 20V4M20 20V9','M3 5H21V20H3ZM21 10H14V15H21','M2 9L12 3 22 9ZM5 12V18M12 12V18M19 12V18M2 21H22','M3 20L10 12 14 15 21 5M14 5H21V12','M4 4H20V20H4ZM8 9H16M8 14H16']
+const pages=['Home','Movimenti','Analisi','Budget','Patrimonio','Pianificazione','Dati'],icons=['M3 10.3 10.7 3.6Q12 2.5 13.3 3.6L21 10.3V19Q21 21 19 21H15V14H9V21H5Q3 21 3 19Z','M3 7H20L16 3M21 17H4L8 21','M3 20V12H6V20ZM10.5 20V4H13.5V20ZM18 20V8H21V20Z','M3 5H21V20H3ZM21 10H14V15H21','M2 9L12 3 22 9H2ZM5 12V17M12 12V17M19 12V17M3 20H21','M3 19L10 11 14 15 21 5M14 5H21V12','M4 4H20V20H4ZM8 9H16M8 14H16']
 const trail=[]
 let visiblePage=null
 function trackView(){
@@ -884,12 +884,13 @@ function backArrow(){
 function render(){
 queueMicrotask(sync21.paint)
 trackView()
-actions=[];document.body.classList.toggle('dark',!!db.dark)
+actions=[];document.body.classList.toggle('dark',!!db.dark);document.body.classList.toggle('home31',page===0&&!hidden23())
 $('nav').innerHTML='<strong><svg width=32 height=34 viewBox="0 0 32 34"><path fill="#66ecc4" d="M3 4H29L25 10H18V22Q18 32 3 30L6 24Q12 25 12 20V10H0ZM21 14H29L26 20H21Z"/></svg> JURI FINANCE</strong>'+[0,1,2,5,4].map(i=>'<button class="'+(page===i||i===5&&page===3?'active':'')+'" onclick="jump('+i+')"><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round><path d="'+icons[i]+'"/></svg>'+pages[i]+'</button>').join('')
 if(hidden23()){$('view').innerHTML=screened23();return}
 let snap=db.snapshot,base=snap?range(actual(),snap.d.slice(0,7)+'-01',snap.d):[]
-$('view').innerHTML='<strong class=mobile>JURI FINANCE</strong><header><div class="pageTitle">'+backArrow()+'<h1>'+(page===0?'Panoramica':pages[page])+'</h1></div>'+tools((page===0&&extraRange?'':page===0&&homeAnnual?homeYears():![1,6].includes(page)&&!(page===5&&studioOpen)?'<input aria-label="Mese" type=month value="'+m+'" onchange="if(this.value){m=this.value;from=to=\'\';render()}">':'')+eye23()+visualButton('Dati e impostazioni',glyph(12),()=>jump(6),'settings')+visualButton('Nuovo movimento','<span>＋ Movimento</span>',()=>edit(),'cta add'))+'</header>'+(db.demo?small('DEMO · dati simulati · esci da Dati'):'')+(snap&&[0,2,4,5].includes(page)&&(residual().length||income(base)>snap.in||spend(base)>snap.out)?small('Saldi ancorati al '+it(snap.d)+'. '+(income(base)>snap.in||spend(base)>snap.out?'⚠ Dettagli oltre il riepilogo, controlla i doppioni.':residual().length?'Dicembre '+snap.d.slice(0,4)+' include totali da dettagliare.':'Riepilogo coperto.')):'')+(free()<0&&known()?small('⚠ Fondi superiori alla liquidità'):'')+[dashboard,movements,analysis,budget,wealth,plans,dataPage][page]()+'<footer>I tuoi soldi. Il tuo tempo. Le tue scelte.</footer>'
+$('view').innerHTML='<strong class=mobile>JURI FINANCE</strong><header><div class="pageTitle">'+backArrow()+'<h1>'+(page===0?'Panoramica':pages[page])+'</h1></div>'+tools((page===0&&extraRange?'':page===0&&homeAnnual?homeYears():![1,6].includes(page)&&!(page===5&&studioOpen)?'<input aria-label="Mese" type=month value="'+m+'" onchange="if(this.value){m=this.value;from=to=\'\';render()}">':'')+eye23()+visualButton('Dati e impostazioni','<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>',()=>jump(6),'settings')+visualButton('Nuovo movimento','<span>＋ Movimento</span>',()=>edit(),'cta add'))+'</header>'+(db.demo?small('DEMO · dati simulati · esci da Dati'):'')+(snap&&[0,2,4,5].includes(page)&&(residual().length||income(base)>snap.in||spend(base)>snap.out)?small('Saldi ancorati al '+it(snap.d)+'. '+(income(base)>snap.in||spend(base)>snap.out?'⚠ Dettagli oltre il riepilogo, controlla i doppioni.':residual().length?'Dicembre '+snap.d.slice(0,4)+' include totali da dettagliare.':'Riepilogo coperto.')):'')+(free()<0&&known()?small('⚠ Fondi superiori alla liquidità'):'')+[dashboard,movements,analysis,budget,wealth,plans,dataPage][page]()+'<footer>I tuoi soldi. Il tuo tempo. Le tue scelte.</footer>'
 if(page===0){
+ arrange31()
  const main=$('view'),more=main.querySelector('.more28')
  if(more){
  for(const el of main.querySelectorAll(':scope > .overview,:scope > .subnav'))more.before(el)
