@@ -45,8 +45,8 @@ function valid23(s){
  return s&&typeof s.name==='string'&&s.name.length<=72&&Array.isArray(s.tiers)&&s.tiers.length>0&&s.tiers.length<=40&&s.tiers.every(t=>t&&ok(t.count,10000)&&Number.isInteger(t.count)&&ok(t.fee,1e9)&&ok(t.freq,30)&&ok(t.mins,480)&&t.mins>=1&&[6,12].includes(t.months))&&[s.target,s.other,s.costs,s.tax].every(v=>ok(v))&&ok(s.weeks,52)&&s.weeks>=1&&ok(s.admin,168)&&ok(s.days,7)&&s.days>=1
 }
 function editBusiness23(saved,copy=false){
- const original=tiers23(),rows=original.length?original:[{months:12,fee:0,count:0,mins:60,freq:1}]
- const completed=Array.from({length:12},(_,i)=>period(shift(today.slice(0,7),-1-i))),available=completed.filter(a=>a.length)
+ const life=life26(),original=tiers23(),rows=original.length?original:[{months:12,fee:0,count:0,mins:60,freq:1}]
+ const completed=Array.from({length:24},(_,i)=>period(shift(today.slice(0,7),-1-i),life.h.past)),available=completed.filter(a=>a.length)
  const source={name:'Scenario studio',tiers:rows,weeks:48,days:5,admin:0,other:0,costs:available.length?Math.max(0,Math.round(sum(available,business)*12/available.length)):0,tax:Math.max(0,target18(next18())),target:0}
  const draft=structuredClone(saved||source),num=(id,label,v,max,min=0,step=1)=>input(id,label,v,'number','min="'+min+'" max="'+max+'" step="'+step+'" required')
  if(copy)draft.name='Copia · '+draft.name.slice(0,64)
@@ -70,7 +70,7 @@ function editBusiness23(saved,copy=false){
  line('Fatturato annuo simulato',fmt(r.annualRevenue),original.length?signed(delta)+' rispetto al portafoglio attuale annualizzato':'Tariffe mensili × 12 + extra')+
  line('Netto annuo',fmt(r.netYear),'Dopo costi e F24 indicati')+line('Netto per ora',fmt(r.hourly),h(r.perDay)+'/giorno · '+h(r.annualHours)+'/anno')+
  (s.target?line('Clienti per l’obiettivo',r.required??'—','A tariffa media e costi costanti · '+signed(r.netYear/12-s.target)+'/mese rispetto all’obiettivo'):'')+
- (r.perDay>24?small('Carico impossibile. Riduci le sedute o aumenta i giorni.'):r.perDay>8?small('Il carico supera 8 ore per giornata lavorativa.'):'')
+ (r.perDay>24?small('Carico impossibile. Riduci le sedute o aumenta i giorni.'):r.perDay>8?small('Il carico supera 8 ore per giornata lavorativa.'):'')+workload26(s,r,life)
  }catch{$('results23').textContent='Controlla gli importi e i tempi inseriti.'}
  }
  modal('Simulatore studio',small('Ipotesi su 12 mesi, con abbonamenti sempre attivi e semestrali rinnovati. Le ferie riducono le ore, a canone invariato. Costi e F24 restano fissi finché non li modifichi.')+
@@ -79,7 +79,7 @@ function editBusiness23(saved,copy=false){
  small(saved?'Scenario salvato. Imposta zero clienti per escludere un gruppo.':original.length?'Tariffe medie dei contratti lordi attivi già disponibili. Esclusi pacchetti e sovrapposizioni. Verifica le sedute, inizialmente una a settimana per gruppo. Durata mancante impostata a 60 minuti.':'Aggiungi i tuoi gruppi. Le sedute e i tempi sono modificabili.')+
  '<div id="groups23">'+draft.tiers.map(card).join('')+'</div>'+tools(button('+ Annuale',()=>add(12))+button('+ Semestrale',()=>add(6)))+
  grid(num('days23','Giorni / settimana',draft.days,7,1)+num('weeks23','Settimane lavorate',draft.weeks,52,1)+num('admin23','Ore extra / settimana',draft.admin,168,0,.25)+money('target23','Obiettivo netto / mese',draft.target)+money('other23','Altri ricavi annui',draft.other)+money('costs23','Costi studio annui',draft.costs)+money('tax23','F24 annui',draft.tax))+
- small('Base proposta per i nuovi scenari · costi medi annualizzati dai '+available.length+' mesi con dati sugli ultimi 12 conclusi e F24 del piano '+next18()+'. Verifica i valori. Il risultato esclude le spese personali e non modifica il piano fiscale.')+
+ small('Base proposta per i nuovi scenari · costi medi annualizzati dai '+available.length+' mesi con dati sugli ultimi 24 conclusi e F24 del piano '+next18()+'. Verifica i valori. Il risultato esclude le spese personali e non modifica il piano fiscale.')+
  tools(button('Vedi risultati',()=>{$('box').scrollTop=0})+(saved&&!copy?button('Elimina',()=>remove(db.studioScenarios,saved)):'')),()=>{
  const x=read()
  if(saved&&!copy)Object.assign(saved,x);else(db.studioScenarios??=[]).push(x)
