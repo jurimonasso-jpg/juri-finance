@@ -89,16 +89,12 @@ function scenario18(r){
 }
 function cashOption18(){
  const r=fiscal18(next18())
- if(!r.ok||!r.leftJ&&!r.leftN)return ''
- if(db.plans.some(x=>x.c===tax&&x.t==='Uscita'&&(repeats(x)||x.d.startsWith(String(r.y)))))return small('F24 già in programma. La curva usa le scadenze inserite ed esclude il modello fiscale per evitare duplicati.')
+ if(!r.ok)return small('Stime F24 non disponibili. Verifica le ipotesi fiscali.');if(!r.leftJ&&!r.leftN)return ''
+ if(scheduled19().some(x=>x.tax&&x.d.startsWith(String(r.y))))return small('F24 già in programma. Verifica la copertura di entrambe le rate. Il modello automatico è escluso per evitare duplicati.')
  const dates=taxEvents18(r)
  if(!dates.length)return ''
  return '<label class="switch18"><input type="checkbox" id="include18" onchange="refresh18()"> Includi F24 '+r.y+' nella simulazione</label>'+small('Aggiunge solo le scadenze future entro 365 giorni · '+dates.map(x=>it(x.d)+' '+fmt(-x.v)).join(' · ')+'. Verifica i pagamenti con altre categorie.')
 }
 function taxEvents18(r){
  return [{d:r.y+'-06-30',v:-r.leftJ},{d:r.y+'-11-30',v:-r.leftN}].filter(x=>x.v&&x.d>today&&x.d<=addDays(today,365))
-}
-function refresh18(){
- const el=$('future15'),price=Number(el.dataset.price||0),date=el.dataset.date||''
- el.innerHTML=(price?line('Simulazione · '+it(date),fmt(-price),hours(price)+' di lavoro'):'')+futurePanel(-price,date)
 }
