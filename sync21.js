@@ -1,6 +1,6 @@
 'use strict'
 const sync21=(()=>{
- let running=false,timer,conn,conflict,token,expires=0,historyError='',state='Solo su questo dispositivo',stamp=''
+ let running=false,timer,conn,conflict,token,historyError='',state='Solo su questo dispositivo',stamp=''
  const disabled=()=>location.hash==='#demo'||db.demo||key.endsWith('.demo')
  const ident=()=>key+'.sync21'
  const enc=new TextEncoder()
@@ -65,32 +65,11 @@ const sync21=(()=>{
  }
  function panel21(){
   if(disabled())return ''
+  if(!conn&&navigator.onLine)loadGoogle().catch(()=>{})
   return panel('Sincronizzazione e recupero','<div class="top19" id="status21" role="status">'+esc(state)+'</div><div id="buttons21" hidden>'+button('Confronta versioni',compare,'cta')+'</div>'+
-   tools((conn?button('Sincronizza ora',()=>run(true),'cta')+button('Scollega dispositivo',()=>disconnect(true).catch(e=>alert(e.message))):button('Collega dispositivo',connect,'cta'))+button('Copie locali',history))+
+   tools((conn?button('Sincronizza ora',()=>run(true),'cta')+button('Scollega dispositivo',()=>disconnect(true).catch(e=>alert(e.message))):button('Accedi con Google',connect,'cta'))+button('Copie locali',history))+
    small('Salvataggio locale sempre attivo. Con il cloud collegato, controllo dopo le modifiche, al rientro e ogni minuto con l’app aperta. Le modifiche offline restano sul dispositivo fino alla riconnessione.')+
-   '<details class="year19"><summary>Prima configurazione</summary>'+small('Nel progetto Firebase gestionale-pt attiva Email/Password e crea un utente dedicato. Inserisci nelle regole Firestore solo il blocco Finance indicato sotto, dentro il blocco documents esistente. Mantieni le regole della palestra. Sostituisci UID_UTENTE con l’UID dell’utente creato.')+
-   '<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(rules)+'</pre>'+small('Collega prima il dispositivo più aggiornato, poi l’altro con lo stesso account e la stessa frase di cifratura. Non condividere password o frase. Una regola generale già aperta può concedere permessi ulteriori.')+'</details>')
- }
- const rules=`match /juri_finance/{uid} {
-  allow get, create, update: if request.auth != null
-    && request.auth.uid == uid
-    && uid == "UID_UTENTE";
-}`
- function connect(){
-  if(disabled()||running)return
-  modal('Collega Firebase',small('Progetto gestionale-pt · archivio Finance separato. Usa un dispositivo personale. La sessione e la chiave di cifratura restano in questo browser fino allo scollegamento.')+
-   input('api21','Chiave API web del progetto Firebase','','password','required autocomplete="off"')+
-   input('mail21','Email Firebase','','email','required autocomplete="username"')+
-   input('pass21','Password Firebase','','password','required autocomplete="current-password"')+
-   input('phrase21','Frase di cifratura indipendente','','password','required minlength="16" autocomplete="new-password"')+
-   input('repeat21','Ripeti la frase di cifratura','','password','required minlength="16" autocomplete="new-password"')+
-   small('Scegli una frase unica di almeno 16 caratteri e conservala fuori dall’app. Se la perdi non è recuperabile. L’archivio viene cifrato prima dell’invio. I dati locali restano leggibili in questo browser.'),()=>{
-    const api=val('api21'),email=val('mail21'),password=$('pass21').value,phrase=$('phrase21').value
-    if(!/^AIza[\w-]{30,50}$/.test(api))fail('Verifica la chiave API web Firebase.')
-    if(phrase.trim().length<16||phrase===password||phrase!==$('repeat21').value)fail('Verifica la frase e usa una password diversa.')
-    $('box').close();$('box').innerHTML=''
-    run(true,{api,email,password,phrase})
-   },'Verifica e collega')
+   '<details class="year19"><summary>Come funziona</summary>'+small('Accedi prima dal dispositivo più aggiornato, poi usa lo stesso account Google sugli altri. Se i dati differiscono puoi scaricare entrambe le versioni prima di scegliere. Il cloud conserva archivio e chiave in due documenti Firebase distinti. Gli amministratori del progetto possono accedere a entrambi. Le copie locali restano in questo browser anche dopo la disconnessione.')+'</details>')
  }
  async function request(url,opts={},doc=false){
   const c=new AbortController(),timeout=setTimeout(()=>c.abort(),20000)
@@ -99,10 +78,10 @@ const sync21=(()=>{
    const body=await r.json()
    if(doc&&r.status===404&&body.error?.status==='NOT_FOUND'&&!opts.method)return null
    if(!r.ok){
-    if(doc&&r.status===401)expires=0
+    
    if(doc&&[409,412].includes(r.status)||body.error?.status==='FAILED_PRECONDITION')fail('Versione cloud cambiata. Ripeti il controllo.')
-    if(r.status===403)fail('Permessi Firebase insufficienti. Controlla progetto e regole.')
-    if(!doc||r.status===401)fail('Accesso non riuscito. Controlla utente, password e configurazione Firebase.')
+    if(r.status===403)fail('Accesso negato. Usa l’account Google autorizzato per Juri Finance.')
+    if(!doc||r.status===401)fail('Accesso scaduto. Scollega e accedi di nuovo.')
     fail('Servizio cloud non disponibile.')
    }
    return body
@@ -136,21 +115,45 @@ const sync21=(()=>{
    const data=validate(JSON.parse(text))
    if(data.demo||!doc.updateTime)fail('Archivio non valido')
    return JSON.stringify(data)
-  }catch{fail('Frase errata o archivio cloud non valido. Nessun dato sostituito.')}
+  }catch{fail('Chiave o archivio cloud non validi. Nessun dato sostituito.')}
  }
- async function login({api,email,password,phrase}){
-  const a=await request('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})})
-  const uid=a.localId
-  if(!uid||!a.idToken||!a.refreshToken)fail('Risposta Firebase incompleta.')
-  const cryptoKey=await derive(phrase,enc.encode('jf-sync-v1:'+uid))
-  token=a.idToken;expires=Date.now()+3000000
-  return {uid,cryptoKey,refresh:a.refreshToken,api,id:crypto.randomUUID()}
+ let sdk,loading
+ function loadGoogle(){
+  if(!loading)loading=Promise.all([import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js')]).then(([app,auth])=>{
+   const instance=app.initializeApp({"apiKey": "AIzaSyD1fVEprn5HmDyIqWcfwQ7HIFUI5yrlr3Y", "authDomain": "gestionale-pt.firebaseapp.com", "projectId": "gestionale-pt", "appId": "1:627277031910:web:b5dfb113e0de13f53e0e27"},'JuriFinance')
+   const client=auth.getAuth(instance)
+   sdk={client,auth}
+   return sdk
+  }).catch(()=>{loading=null;fail('Google non raggiungibile. Controlla la rete e riprova.')})
+  return loading
+ }
+ function connect(){
+  if(!disabled()&&!running)run(true,true)
+ }
+ async function login(){
+  const {client,auth}=sdk||await loadGoogle()
+  const provider=new auth.GoogleAuthProvider()
+  provider.setCustomParameters({prompt:'select_account'})
+  const result=await auth.signInWithPopup(client,provider)
+  if(!result.user.emailVerified)fail('Scegli un account Google verificato.')
+  return {uid:result.user.uid,id:crypto.randomUUID(),google:true}
  }
  async function authorize(c){
-  if(token&&expires>Date.now())return
-  const a=await request('https://securetoken.googleapis.com/v1/token?key='+c.api,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:c.refresh})})
-  if(a.user_id!==c.uid||!a.id_token)fail('Sessione scaduta. Ricollega il dispositivo.')
-  token=a.id_token;expires=Date.now()+3000000;c.refresh=a.refresh_token||c.refresh
+  const {client}=await loadGoogle()
+  await client.authStateReady()
+  if(client.currentUser?.uid!==c.uid)fail('Sessione scaduta. Scollega il dispositivo e accedi di nuovo.')
+  token=await client.currentUser.getIdToken()
+ }
+ async function getKey(c,create){
+  if(c.cryptoKey)return
+  const path=url(c).replace('/juri_finance/','/juri_finance_keys/')
+  let doc=await request(path,{headers:headers()},true)
+  if(!doc&&create){
+   const value=b64(crypto.getRandomValues(new Uint8Array(32)))
+   doc=await request(path+'?currentDocument.exists=false',{method:'PATCH',headers:headers(),body:JSON.stringify({fields:{key:{bytesValue:value}}})},true)
+  }
+  if(!doc?.fields?.key?.bytesValue)fail('Chiave cloud assente. Copia locale invariata.')
+  c.cryptoKey=await crypto.subtle.importKey('raw',unpack(doc.fields.key.bytesValue),'AES-GCM',false,['encrypt','decrypt'])
  }
  const url=c=>'https://firestore.googleapis.com/v1/projects/gestionale-pt/databases/(default)/documents/juri_finance/'+encodeURIComponent(c.uid)
  function headers(){return {Authorization:'Bearer '+token,'Content-Type':'application/json'}}
@@ -159,6 +162,7 @@ const sync21=(()=>{
   if(ask&&!confirm('Scollegare questo browser? Archivio locale e cloud restano separati.'))return
   clearTimeout(timer);localStorage.removeItem(ident());conn=null;token=null;conflict=null;stamp='';state='Solo su questo dispositivo'
   await store('session',null)
+  if(sdk)await sdk.auth.signOut(sdk.client)
   if(ask)render()
  }
  function compare(){
@@ -192,6 +196,7 @@ const sync21=(()=>{
    if(!credentials&&!choice&&doc&&c.version===doc.updateTime&&c.base===await digest(local)){
     check();c.time=Date.now();await store('session',c);stamp=when(c.time);state='Sincronizzato';return
    }
+   if(doc)await getKey(c,false)
    const lh=await digest(local),remote=doc?await openDoc(doc,c):null,rh=await digest(remote)
    check()
    if(choice&&(conflict?.local!==local||conflict?.version!==doc?.updateTime)){conflict=null;fail('Versioni cambiate. Ripeti la verifica.')}
@@ -212,7 +217,7 @@ const sync21=(()=>{
    if(push){
     if(!local)fail('Archivio locale vuoto.')
     if(remote)await keep(remote,'Cloud prima della sostituzione')
-    const body=JSON.stringify(await seal(local,c));check()
+    await getKey(c,true);check();const body=JSON.stringify(await seal(local,c));check()
     const written=await request(url(c)+(doc?'?currentDocument.updateTime='+encodeURIComponent(doc.updateTime):'?currentDocument.exists=false'),{method:'PATCH',headers:headers(),body},true)
     c.version=written.updateTime
    }
@@ -231,10 +236,12 @@ const sync21=(()=>{
    if(changed||credentials||choice){if(!$('box').open)render()}
    if(changed)note('Dati aggiornati dal cloud');else if(show&&!manual)note('Versioni diverse · apri Dati per confrontarle')
   }catch(e){
-   state='Errore · '+e.message
+   const message=e.code?.startsWith?.('auth/')?({'auth/popup-blocked':'Consenti le finestre popup e premi di nuovo Accedi con Google.','auth/popup-closed-by-user':'Accesso chiuso senza completamento.','auth/network-request-failed':'Google non raggiungibile. Riprova online.'}[e.code]||'Accesso Google non riuscito · '+e.code):e.message
+   state='Errore · '+message
+   if(credentials&&!conn&&sdk)await sdk.auth.signOut(sdk.client).catch(()=>{})
    if(!conn)conflict=null
    if(!manual&&conflict)paint()
-   if(manual)alert(e.message)
+   if(manual)alert(message)
   }finally{running=false;paint();if(show&&conn&&manual&&!$('box').open)compare()}
  }
  function modified(){
@@ -247,6 +254,8 @@ const sync21=(()=>{
   if(disabled())return
   try{
    const c=await store('session')
+   if(c&&!c.google){await disconnect(false);return}
+   if(!c&&localStorage.getItem(ident()))localStorage.removeItem(ident())
    if(c&&c.id===localStorage.getItem(ident())){conn=c;stamp=c.time?when(c.time):'';if(page===6)render();run()}
   }catch{historyError='Recupero locale non disponibile.'}
   paint()
