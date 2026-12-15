@@ -56,7 +56,7 @@ function planning28(){
  const buckets=new Map(tabs.map(k=>[k,[]]))
  for(const el of sections){
  const title=el.querySelector('h2')?.textContent||''
- const key=/F24/.test(title)?'Fisco':/Quanto lavorare|Incassi e rinnovi|Cassa studio|valore del tempo/.test(title)?'Studio':/liquidità|Liquidità|Patrimonio|Scenari/.test(title)?'Previsioni':'Budget'
+ const key=/F24|Fondo tasse/.test(title)?'Fisco':/Quanto lavorare|Incassi e rinnovi|Cassa studio|prezzo del tuo tempo/.test(title)?'Studio':/liquidità|Liquidità|Patrimonio|Scenari/.test(title)?'Previsioni':'Budget'
  buckets.get(key).push(el)
  }
  const nav=document.createElement('div')

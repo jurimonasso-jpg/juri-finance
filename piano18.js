@@ -63,19 +63,16 @@ function calc18(r){
 }
 function taxPanel18(){
  const y=pay18??next18(),r=fiscal18(y),fund=db.fund||0,unpaid=r.leftJ+r.leftN,gap=Math.max(0,unpaid-fund)
- const monthsTo=n=>Math.max(1,(y-Number(today.slice(0,4)))*12+n-Number(today.slice(5,7))+1)
- const monthly=Math.ceil(Math.max(0,(r.leftJ-fund)/monthsTo(6),gap/monthsTo(11)))
  const tabs=tools([...new Set([+today.slice(0,4),next18(),next18()+1])].map(k=>button('F24 '+k,()=>{pay18=k;render()},y===k?'cta':'')).join('')+button('Dati e aliquote',()=>edit18(y)))
  const label=r.manual?'Importi inseriti':r.missing?'Stima provvisoria':'Stima storica'
  const warn=!r.model?'Verifica gli incassi fiscali. Il modello richiede una base disponibile e non simula cambi di regime oltre 85.000 €.':r.missing?'Dati da confermare · contributi deducibili o acconti ricostruiti dagli incassi '+(r.b-1)+(r.old?' ('+fmt(r.old)+').':' assenti, quindi stimati a zero.'):'Verifica gli importi con il commercialista prima del pagamento.'
  const card=(title,v,left,desc)=>'<div class="tile17 tax18"><span class="head17"><b>'+title+' '+y+'</b>'+stamp(tax)+'</span><strong>'+fmt(v)+'</strong>'+small(r.manual?'Totale inserito':desc)+meter17(v-left,v,'sun')+small('Residuo previsto · '+fmt(left))+'</div>'
- return panel('Calendario F24',tabs+(!r.ok?'<p>'+warn+'</p>':
- '<div class="hero18">'+small(label+' · pagamenti '+y)+'<strong>'+fmt(r.total)+'</strong>'+small('Redditi '+r.b+' · '+fmt(r.gross)+(r.s.base18!=null?' indicati':' registrati'))+'</div>'+
+ return panel('Fondo tasse '+y,tabs+(!r.ok?'<p>'+warn+'</p>':
+ fund29(r,fund)+'<details class="fold"><summary>Calendario F24</summary><div class="hero18">'+small(label+' · pagamenti '+y)+'<strong>'+fmt(r.total)+'</strong>'+small('Redditi '+r.b+' · '+fmt(r.gross)+(r.s.base18!=null?' indicati':' registrati'))+'</div>'+
  (r.manual?'':small(warn))+
  (r.s.tax!=null&&!r.manual?small('Budget manuale '+fmt(r.s.tax)+' mantenuto per gli scenari. Qui vedi il calcolo fiscale separato.'):'')+
  cards17(card('Giugno',r.june,r.leftJ,'Saldo e primo acconto')+card('Novembre',r.nov,r.leftN,'Secondo acconto'))+
- '<div class="pot18">'+gauge15(unpaid,fund)+'<div>'+line('F24 registrati',fmt(r.paidOut))+line('Fondo attuale',fmt(fund))+line('Da accantonare',fmt(gap))+
- (y===next18()?line('Quota mensile stimata',fmt(monthly),'Da questo mese, scadenze comprese. Il fondo copre prima giugno.'):'')+'</div></div>'+
+ line('F24 registrati',fmt(r.paidOut))+'</details>'+
  (y!==next18()?small('Confronto indipendente con il fondo di oggi. Non sommare la copertura di anni diversi.'):'')+
  tools(button('Aggiorna fondo',()=>modal('Fondo F24',money('pot18','Totale già accantonato',fund)+small('Riduce la disponibilità libera. Non è una spesa.'),()=>{let v=eur('pot18');if(v<0)throw Error('Importo non valido');db.fund=v;save()}),'cta')+button('Prova altri incassi',()=>scenario18(r))) )+calc18(r))
 }
