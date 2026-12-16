@@ -765,7 +765,8 @@ function cleanASD(raw){
  check(typeof c.active==='boolean'&&Array.isArray(c.contracts)&&Array.isArray(c.sessions)&&Array.isArray(c.issues))
  let contracts=c.contracts.map(a=>{
  check(['365','180','30','pack','none'].includes(a.type)&&[null,'netto','lordo'].includes(a.nature)&&valid(a.cents,0,1e11)&&valid(a.count,1,1e5)&&valid(a.minutes,1,1440)&&(!a.start||date(a.start))&&(!a.end||date(a.end))&&(!a.end||!a.start||a.start<=a.end)&&typeof a.void==='boolean')
- return {id:id(a.id),payment:payments20.includes(a.payment)?a.payment:null,type:a.type,nature:a.nature,cents:a.cents,count:a.count,start:a.start,end:a.end,void:a.void,minutes:a.minutes,trial:!!a.trial}
+ if(a.closed)check(a.type==='pack'&&a.nature==='lordo'&&a.end&&a.cents>0&&a.count&&Number.isSafeInteger(a.paid)&&a.paid>=0&&a.paid<=a.cents&&(a.paid===a.cents||date(a.due)&&a.due>=a.end))
+ return {...(a.closed?{closed:true,paid:a.paid,due:a.due}:{}),id:id(a.id),payment:payments20.includes(a.payment)?a.payment:null,type:a.type,nature:a.nature,cents:a.cents,count:a.count,start:a.start,end:a.end,void:a.void,minutes:a.minutes,trial:!!a.trial}
  })
  let sessions=c.sessions.map(s=>{
  check(date(s.date)&&valid(s.minutes,1,1440)&&['confirmed','estimated','unknown'].includes(s.basis)&&(!s.contractId||contracts.some(a=>a.id===s.contractId)))

@@ -1,7 +1,7 @@
 const payments20=['Mensile','Bimestrale','Trimestrale','Semestrale','Annuale anticipato','Saldo unico anticipato','Personalizzato']
 function gym20(raw){
  const clean=cleanASD(raw)
- clean.clients=clean.clients.filter(c=>c.active)
+ clean.clients=clean.clients.filter(c=>c.active||c.contracts.some(x=>x.closed&&!x.void))
  for(const c of clean.clients){
  c.sessions=c.sessions.filter(s=>c.contracts.some(x=>x.type==='pack'&&s.contractId===x.id))
  c.issues=[]
@@ -21,9 +21,9 @@ function import20(){
  if(db.gym20&&snap.exportedOn<db.gym20.exportedOn)throw Error('File precedente ai dati già caricati.')
  const missing=db.gym20?.clients.filter(c=>!snap.clients.some(n=>n.id===c.id))||[]
  if(db.gym20?.clients.some(c=>snap.clients.some(n=>n.id===c.id&&n.contracts.some(x=>!x.void&&(!x.end||x.end>=today)&&c.contracts.some(z=>z.id===x.id&&z.cents&&(!x.cents||!x.nature||z.payment&&!x.payment))))))throw Error('Importazione incompleta. Le condizioni già presenti sono state conservate.')
- modal('Verifica importazione ASD',line('Esportazione',it(snap.exportedOn))+line('Attivi',snap.clients.length)+line('Pacchetti',r.packs.length)+line('Da verificare',r.skipped)+
+ modal('Verifica importazione ASD',line('Esportazione',it(snap.exportedOn))+line('Attivi',snap.clients.filter(c=>c.active).length)+line('Pacchetti',r.packs.length)+line('Da verificare',r.skipped)+
  small('Sostituisce la fotografia ASD locale, senza creare movimenti. I rinnovi sono ipotesi e le date delle rate sono stimate. '+(missing.length?missing.length+' profili precedenti non presenti. ':''))+
- small('Vengono esclusi dalle previsioni gli importi netti, i pacchetti e le modalità senza calendario.'),()=>{
+ small('Vengono esclusi dalle previsioni gli importi netti e i pacchetti senza saldo previsto.'),()=>{
  db.gym20=snap;db.use20=true;db.rate20=db.rate20??85;save('Previsione ASD aggiornata')
  },'Importa previsioni')
  }catch(e){alert(e.message)}
@@ -33,7 +33,13 @@ function import20(){
 function project20(snap=db.gym20,rate=db.rate20??85,last=end(shift(today.slice(0,7),12))){
  const events=[],packs=[],contractDates=[],stats={valid:0,skipped:0,prepaid:0}
  for(const c of snap?.clients||[]){
- const all=c.contracts.filter(x=>!x.void&&x.start&&(!x.end||x.end>=today)).sort((a,b)=>a.start.localeCompare(b.start))
+ for(const x of c.contracts.filter(x=>x.closed&&!x.void)){
+ stats.valid++
+ const v=x.cents-x.paid
+ if(v>0&&x.due>today&&x.due<=last)events.push({d:x.due,v,renew:false,key:x.id+'_saldo',code:c.id.slice(0,6),title:'Saldo pacchetto concluso',income:true})
+ }
+ if(!c.active)continue
+ const all=c.contracts.filter(x=>!x.closed&&!x.void&&x.start&&(!x.end||x.end>=today)).sort((a,b)=>a.start.localeCompare(b.start))
  if(!all.length){stats.skipped++;continue}
  if(all.some((x,i)=>i&&(!all[i-1].end||x.start<all[i-1].end))){stats.skipped++;continue}
  for(const [idx,x] of all.entries()){
@@ -95,17 +101,17 @@ function studio20(){
  return {k,b:sum(a,x=>x.renew?0:x.v),v:sum(a,x=>x.renew?x.v:0)}
  })
  const max=Math.max(1,...rows.map(x=>x.b+x.v)),fixed=sum(rows,x=>x.b),renew=sum(rows,x=>x.v)
- return panel('Incassi e rinnovi dello studio',small(it(s.exportedOn)+' · '+s.clients.length+' attivi · '+r.packs.length+' pacchetti · '+r.skipped+' da verificare')+
+ return panel('Incassi e rinnovi dello studio',small(it(s.exportedOn)+' · '+s.clients.filter(c=>c.active).length+' attivi · '+r.packs.length+' pacchetti · '+r.skipped+' da verificare')+
  tools(load+button(db.use20?'Escludi dalla liquidità':'Usa nella liquidità',()=>{db.use20=!db.use20;save()}))+
  small(db.use20?'Attivo nella liquidità. Sostituisce la media degli incassi. Le entrate studio già programmate coprono prima le rate dello stesso mese.':'Solo anteprima. Le stime ASD sono escluse dalla liquidità.')+
  '<h3>Probabilità di rinnovo</h3>'+tools([0,70,85,100].map(v=>button(v?v+'%':'Solo contratti',()=>rate20(v),rate===v?'cta':'')).join('')+button('Personalizza',()=>modal('Rinnovi',input('prob20','Probabilità %',rate,'number','min=0 max=100 required'),()=>rate20(+val('prob20')))))+
- '<div class="top19">'+small(monthName(rows[0].k)+' – '+monthName(rows.at(-1).k)+' · scenario '+rate+'%')+'<strong>'+fmt(fixed+renew)+'</strong>'+small('Rate stimate '+fmt(fixed)+' · rinnovi ponderati '+fmt(renew))+'</div>'+
- '<div class="keys">'+dot('var(--gain)')+'Rate '+dot('var(--violet)')+'Rinnovi</div>'+
+ '<div class="top19">'+small(monthName(rows[0].k)+' – '+monthName(rows.at(-1).k)+' · scenario '+rate+'%')+'<strong>'+fmt(fixed+renew)+'</strong>'+small('Rate e saldi stimati '+fmt(fixed)+' · rinnovi ponderati '+fmt(renew))+'</div>'+
+ '<div class="keys">'+dot('var(--gain)')+'Rate e saldi '+dot('var(--violet)')+'Rinnovi</div>'+
  rows.map(x=>visualButton(monthName(x.k),'<span>'+monthName(x.k)+'</span><span class="meter17" style="display:flex"><i style="width:'+100*x.b/max+'%;background:var(--gain)"></i><i style="width:'+100*x.v/max+'%;background:var(--violet)"></i></span><b>'+fmt(x.b+x.v)+'</b>',()=>month20(x.k),'bar20')).join('')+
  small('Apri un mese per verificare le singole rate. La curva di cassa parte da domani per 365 giorni, il grafico mostra i prossimi 12 mesi interi.')+
  tools(button('Rate residue del mese',()=>month20(now))+button('Simula F24 sui rinnovi',taxTrial20))+
  '<details class="year19"><summary>Ipotesi e pacchetti</summary>'+small('Rate uguali dalla data iniziale. I saldi anticipati si presumono già riscossi. Le proroghe spostano il rinnovo al giorno dopo la fine effettiva. Prezzo e frequenza invariati, probabilità moltiplicata a ogni rinnovo. Nessuna verifica automatica dei pagamenti anticipati nei movimenti.')+
- line('Contratti in unica soluzione iniziati',r.prepaid)+small('Pacchetti esclusi dagli incassi automatici. Residui sulle sedute collegate alla data di esportazione.')+
+ line('Contratti in unica soluzione iniziati',r.prepaid)+small('Inclusi solo i saldi futuri espliciti dei pacchetti conclusi. Residui sulle sedute collegate alla data di esportazione.')+
  r.packs.sort((a,b)=>a.left-b.left).map(({x,left})=>line('Pacchetto · '+it(x.start),left+' di '+x.count,fmt(x.cents)+' '+(x.nature||'')+' · '+(x.minutes||'—')+' min')).join('')+
  button('Rimuovi dati ASD',()=>{if(confirm('Rimuovere le previsioni ASD locali?')){delete db.gym20;delete db.excluded20;db.use20=false;save()}})+'</details>')
 }
