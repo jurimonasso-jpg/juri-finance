@@ -225,7 +225,7 @@ function allowance25(h,events){
 }
 function guide25(full){
  const h=history25(),a=allowance25(h,plan25()),ok=h.n&&liquidKnown()
- const title='Quanto posso spendere oggi?'
+ const title='Spese ordinarie · medie storiche'
  const pending=db.plans.filter(x=>x.t==='Uscita'&&x.d<=today)
  const intro=small(monthName(h.now)+' · '+h.n+'/24 mesi con movimenti · dati al '+it(today))
  if(!ok)return panel(title,intro+small(h.n?'Completa i saldi dei conti liquidi.':'Serve almeno un mese concluso con movimenti.'))
@@ -249,7 +249,7 @@ function guide25(full){
  Array.from($('rows25').children).forEach((el,i)=>el.hidden=!a.rows[i].c.toLocaleLowerCase('it').includes(query))
  }
  }
- return panel(title,intro+'<div class="score23">'+small('Ritmo giornaliero suggerito · oggi incluso')+'<strong>'+fmt(a.daily)+'</strong>'+small(fmt(a.cap)+' per i prossimi '+a.days+' giorni oltre alle uscite programmate')+'</div>'+
+ return panel(title,intro+'<div class="score23">'+small('Ripartizione giornaliera teorica · non è il budget extra')+'<strong>'+fmt(a.daily)+'</strong>'+small(fmt(a.cap)+' per i prossimi '+a.days+' giorni oltre alle uscite programmate')+'</div>'+
  (pending.length?line('Da verificare',fmt(spend(pending)),'Oggi e arretrate già riservate sui conti liquidi. Verifica prima di registrare.',()=>modal('Scadenze da verificare',upcoming(pending))):'')+
  (a.margin<0?small('Mancano '+fmt(-a.margin)+' per coprire impegni e risparmio con i fondi e gli incassi attuali.'):'')+
  (full?line('Impegni del mese',fmt(a.due+a.held),fmt(a.due)+' programmati e '+fmt(a.held)+' fissi stimati')+a.rows.filter(x=>x.share).sort((a,b)=>b.share-a.share).slice(0,3).map(x=>line(x.c,fmt(x.share),'Quota residua · media '+fmt(x.avg))).join(''):'')+
