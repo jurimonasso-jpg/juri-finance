@@ -34,7 +34,7 @@ function open32(select,paint){
  const all=[...new Set(Array.from(select.options,o=>o.value))].filter(Boolean)
  const used=new Set([...db.rows,...db.plans].filter(x=>x.t==='Entrata').map(x=>x.c))
  const incoming=c=>revenue32(c)||used.has(c)
- const allowed=c=>type==='Entrata'?c!==tax&&catalog34.get(c)?.g!==7:type?!revenue32(c):true
+ const allowed=c=>type==='Entrata'?c!==tax:type?!revenue32(c):true
  const choices=all.filter(allowed).sort((a,b)=>a.localeCompare(b,'it'))
  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  const close=()=>dialog.close()
@@ -50,7 +50,7 @@ function open32(select,paint){
  out.replaceChildren()
  const q=norm(search.value.trim());out.scrollTop=0
  if(q){
- for(const c of choices)if(norm(c+' '+title34(c)).includes(q))option(out,c,c)
+ for(const c of choices)if(norm(c).includes(q))option(out,c,c)
  if(!out.children.length)out.textContent='Nessuna categoria trovata'
  return
  }
@@ -61,16 +61,8 @@ function open32(select,paint){
  frequent.forEach(c=>option(list,c,c.split(' / ').at(-1)));out.append(list)
  }
  const groups=new Map()
- const compact=['cat','cc','second'].includes(select.id)
- const seen=new Set()
  for(const c of choices){
- const k=incoming(c)&&!type?'Entrate':catalog34.has(c)?groups34[catalog34.get(c).g]:root(c)
- if(compact&&catalog34.has(c)){
- const token=k+' / '+title34(c)
- if(seen.has(token)||/^(Lignano|Seconda casa|Immobile incerto) \//.test(c))continue
- if([...catalog34.keys()].find(key=>title34(key)===title34(c))!==c)continue
- seen.add(token)
- }
+ const k=incoming(c)&&!type?'Entrate':root(c)
  if(!groups.has(k))groups.set(k,[])
  groups.get(k).push(c)
  }
@@ -78,9 +70,8 @@ function open32(select,paint){
  if(arr.length===1&&!arr[0].includes(' / ')){option(holder,arr[0],arr[0]);return}
  const d=document.createElement('details'),head=document.createElement('summary')
  head.innerHTML=stamp(k)+'<span>'+esc(k)+'</span><small>'+arr.length+'</small>'
- if(groups34.includes(k))head.querySelector('.stamp')?.style.setProperty('--paint',colors34[groups34.indexOf(k)])
  d.append(head)
- arr.forEach(c=>option(d,c,compact?title34(c):catalog34.has(c)?title34(c)+(title34(c)!==c.split(' / ').at(-1)||/^(Casa|Lignano|Seconda casa|Immobile incerto)/.test(c)?' · '+c:''):c))
+ arr.forEach(c=>option(d,c,c.startsWith(k+' / ')?c.slice(k.length+3):c))
  holder.append(d)
  }
  if(type==='Entrata'){
@@ -88,7 +79,7 @@ function open32(select,paint){
  const more=document.createElement('details');more.innerHTML='<summary>Altre categorie</summary>'
  for(const [k,arr] of groups){const rest=arr.filter(c=>!incoming(c));if(rest.length)groupItem(k,rest,more)}
  out.append(more)
- }else for(const [k,arr] of [...groups].sort(([a],[b])=>(groups34.indexOf(a)+10)%10-(groups34.indexOf(b)+10)%10))groupItem(k,arr,out)
+ }else for(const [k,arr] of groups)groupItem(k,arr,out)
  }
  search.oninput=show
  search.onkeydown=e=>{if(e.key==='Enter'&&out.children.length===1)out.querySelector('button')?.click()}
@@ -111,7 +102,7 @@ function budget32(k,incoming,size=length33){
  for(const [rows,field] of [[h.past,'past'],[current,'real']]){
  for(const x of rows){
  if(!value(x))continue
- const key=incoming?root(x.c):groups34[classify34(x).g]
+ const key=root(x.c)
  if(!keys.has(key))keys.set(key,{name:key,real:0,past:0,rows:[],children:new Map()})
  const item=keys.get(key)
  if(!item.children.has(x.c))item.children.set(x.c,{name:x.c,real:0,past:0,rows:[]})

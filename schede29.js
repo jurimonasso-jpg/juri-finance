@@ -23,8 +23,11 @@ function split15(a,n=1){
  const labels=['Fisse e obbligatorie','Variabili essenziali','Discrezionali','Da classificare'],parts=labels.map(()=>[])
  let inferred=0
  for(const x of a)if(cost(x)){
- const info=classify34(x)
- let k=info.g===8?3:[0,0,0,1,2,3][info.f]
+ let k=x.kind==='Fissa'||x.c===tax?0:x.need==='Essenziale'?1:x.need==='Discrezionale'?2:3
+ if(k===3&&!x.virtual){
+ const guess=/assicurazione|condominio|internet|utenze|affitto|bollo|tari|\bimu\b/i.test(x.c)?0:/supermercato|carburante|^salute|farmacia|manutenzione/i.test(x.c)?1:/ristorant|^svago|^viaggi|^intrattenimento|^tabacchi|^regali|shopping/i.test(x.c)?2:3
+ if(guess<3){inferred++;if(estimate29)k=guess}
+ }
  parts[k].push(x)
  }
  const values=parts.map(spend),positive=values.map(v=>Math.max(0,v)),total=sum(positive)
