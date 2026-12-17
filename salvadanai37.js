@@ -131,14 +131,40 @@ const pockets37=(()=>{
  const historyRows=()=>range(flows().filter(x=>!x.virtual),shift(current(),-24)+'-01',current()+'-01').filter(x=>x.d<current()+'-01')
  const hist=(rows,fn)=>Math.max(0,Math.round(spend(rows.filter(x=>x.kind!=='Straordinaria'&&fn(x)))/24))
  let seed
+ const validSeed=s=>/^([0-9]{1,8}-){14}[0-9]{1,8}$/.test(s)
+ const draftKey='jf.plan38.'+location.pathname.replace(/index[.]html$/,'')
+ function readLink(){
+   const value=location.hash.slice(5)
+   if(!location.hash.startsWith('#p37=')||!validSeed(value))return
+   seed=value
+   try{
+     localStorage.setItem(draftKey,JSON.stringify({value,until:Date.now()+86400000}))
+     history.replaceState(null,'',location.pathname)
+   }catch{}
+ }
  try{
-   if(/^#p37=([0-9]{1,8}-){14}[0-9]{1,8}$/.test(location.hash)){
-     seed=location.hash.slice(5)
-     history.replaceState(null,'',location.pathname+location.search)
-     sessionStorage.setItem('p37',seed)
-   }
-   seed=seed||sessionStorage.getItem('p37')
+   const draft=JSON.parse(localStorage.getItem(draftKey))
+   if(draft?.until>Date.now()&&validSeed(draft.value))seed=draft.value
+   else if(validSeed(sessionStorage.getItem('p37')))seed=sessionStorage.getItem('p37')
  }catch{}
+ readLink()
+ addEventListener('hashchange',()=>{if(location.hash.startsWith('#p37=')){readLink();if(seed&&!hidden23()&&db.rows.length&&page===0){render();settings()}}})
+ function coverage(r,fund,june){
+   if(!r.ok)return small('Previsione F24 incompleta')
+   let remaining=positive(fund)
+   const card=(label,amount,left)=>{
+     const paid=amount-left,held=Math.min(remaining,left),gap=left-held
+     remaining-=held
+     const state=!amount?'Nessun importo':!left?'Pagato':!gap?'Fondo completo':pct(paid+held,amount)
+     return '<div class="tile17 tax18" style="margin:10px 0;padding:14px;border-radius:16px;background:rgba(255,179,94,.12)">'+
+       '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b>'+label+' '+r.y+'</b><b>'+state+'</b></div>'+
+       '<strong>'+fmt(amount)+'</strong>'+meter17(paid+held,amount||1,'sun')+
+       small('Pagato '+fmt(paid)+' · nel fondo '+fmt(held))+
+       (gap?'<b>Da accantonare '+fmt(gap)+'</b>':left?small('Ancora da versare '+fmt(left)):'')+'</div>'
+   }
+   return card(june===7?'Luglio':'Giugno',r.june,r.leftJ)+card('Novembre',r.nov,r.leftN)+
+     (remaining?small('Fondo oltre le due scadenze '+fmt(remaining)):'')
+ }
  function proposal(){
    const rows=historyRows(),p={v:1,id:uid(),date:today,book:[],moves:zeros(),limits:[],map:[],mode:1,after:3,june:6}
    const data=seed?.split('-').map(x=>Number(x)*100)
@@ -154,15 +180,23 @@ const pockets37=(()=>{
    p.open[4]=liquid()-total(p.open)
    return p
  }
- function settings(){
+ function settings(apply=false){
    if(!liquidKnown())return alert('Completa prima i saldi dei conti liquidi.')
-   const first=!db.pockets37,p=db.pockets37||proposal(),fields=(id,labels,values)=>grid(labels.map((n,i)=>money(id+i,n,values[i])).join(''))
+   const first=!db.pockets37
+   let p=db.pockets37||proposal()
+   if(!first&&apply===true&&seed){
+     const {life,sales,mode,studio,saving,goal,rate,after,june}=proposal()
+     p={...p,life,sales,mode,studio,saving,goal,rate,after,june}
+   }
+   const fields=(id,labels,values)=>grid(labels.map((n,i)=>money(id+i,n,values[i])).join(''))
    const after=['Investimenti nella riserva','Extra','Tasse','Vita','Studio'],ids=[3,4,0,1,2],r=fiscal18(next18())
-   modal(first?'Proposta iniziale':'Modifica il piano',
+   modal(first?(seed?'Piano personalizzato':'Stima dallo storico'):'Modifica il piano',
+    (!first&&seed&&apply!==true?button('Carica budget del link',()=>settings(true)):apply===true?small('Aggiorni solo le impostazioni future. Le somme già assegnate restano invariate.'):first&&!seed?small('Questi valori derivano dallo storico. Per caricare i budget concordati apri il link personalizzato in questo browser.'):'')+
     (first?line('Saldo al '+it(today),fmt(liquid()),'Solo i nuovi movimenti alimenteranno i fondi.')+
      small(r.ok?'F24 residui stimati '+r.y+' · '+fmt(r.leftJ+r.leftN):'Previsione F24 incompleta')+
      fields('o37',names,p.open)+button('Calcola extra residui',()=>{$('o374').value=(liquid()-total([0,1,2,3].map(i=>eur('o37'+i))))/100})+
      small('Gli obiettivi esistenti sono inclusi nella riserva. Il fondo tasse sostituisce quello attuale.'):'')+
+    (first?'<div id="cover38">'+coverage(r,p.open[0],p.june)+'</div>':'')+
     '<h3>Incassi annui · €</h3>'+sel('mode37','Scenario attivo',scenarios,scenarios[p.mode])+fields('s37',scenarios,p.sales)+
     '<h3>Vita · € al mese</h3>'+fields('l37',groups,p.life)+grid(money('studio37','Studio al mese',p.studio)+money('save37','Risparmio al mese',p.saving)+money('goal37','Obiettivo riserva',p.goal)+money('rate37','Quota tasse %',p.rate))+
     sel('after37','Oltre la riserva',after,after[ids.indexOf(p.after)])+sel('j37','Primo F24',['Giugno','Luglio'],p.june===6?'Giugno':'Luglio')+small('Le modifiche valgono per i prossimi incassi. Le somme inutilizzate restano nei fondi.'),
@@ -176,8 +210,13 @@ const pockets37=(()=>{
      }
      validatePlan(q)
      db.pockets37=q
-     if(save('Piano salvato')){seed=null;try{sessionStorage.removeItem('p37')}catch{}}
+     if(save('Piano salvato')){seed=null;try{localStorage.removeItem(draftKey);sessionStorage.removeItem('p37')}catch{}}
     },first?'Conferma e attiva':'Salva piano')
+   if(first){
+     const preview=()=>{try{$('cover38').innerHTML=coverage(r,eur('o370'),val('j37')==='Luglio'?7:6)}catch{$('cover38').textContent='Verifica il fondo tasse'}}
+     $('o370').oninput=preview
+     $('j37').onchange=preview
+   }
  }
  function rebalance(){
    const p=db.pockets37,a=view(p,liquid()).a
@@ -207,7 +246,7 @@ const pockets37=(()=>{
    const monthsTo=n=>Math.max(1,(r.y-Number(today.slice(0,4)))*12+n-Number(today.slice(5,7)))
    const rem=positive(p.sales[p.mode]-earned(period(String(r.y))))
    return line('F24 pagati · '+r.y,fmt(r.paidOut))+line('Fondo disponibile',fmt(a[0]))+
-    (r.ok?line(p.june===6?'Giugno':'Luglio',fmt(r.leftJ),'Residuo · '+r.y)+line('Novembre',fmt(r.leftN),'Residuo · '+r.y)+line('Da accantonare',fmt(missing),left?'Copertura '+pct(Math.min(left,f),left):'Coperto')+
+    (r.ok?coverage(r,f,p.june)+line('Da accantonare',fmt(missing),left?'Copertura '+pct(Math.min(left,f),left):'Coperto')+
     line('Al mese',fmt(Math.max(Math.ceil(positive(r.leftJ-f)/monthsTo(p.june)),Math.ceil(missing/monthsTo(11)))),'Per coprire entrambe le scadenze')+line('Quota media necessaria',pct(missing,rem),'Sugli incassi residui dello scenario '+r.y+' · verifica le date degli incassi')+small(r.manual?'Importi comunicati':'Stima dal modello F24 · '+r.missing+' parametri storici stimati'):small('Dati fiscali insufficienti'))+button('Correggi F24 e acconti',()=>edit18(r.y))
  }
  function report(size=1,k=current()){
@@ -266,7 +305,7 @@ const pockets37=(()=>{
  }
  function home(){
    const p=db.pockets37
-   if(!p)return panel('Pianificazione finanziaria',visualButton('Configura i salvadanai','<strong>Dividi la liquidità in 5 fondi ›</strong>'+small('Controlla la proposta prima di attivarla'),settings,'hero37'))
+   if(!p)return panel('Pianificazione finanziaria',visualButton('Configura i salvadanai','<strong>Dividi la liquidità in 5 fondi ›</strong>'+small(seed?'Piano personalizzato · controlla e attiva':'Stima basata sullo storico'),settings,'hero37'))
    const {a}=view(p,liquid()),s=p.sales[p.mode],extra=targets(p)[4]
    const tile=(i,n,v,icon,col)=>visualButton(n+' '+fmt(v),stamp(icon,col)+small(n)+'<strong class="'+(v<0?'neg':'')+'">'+fmt(v)+'</strong>',()=>details(i),'tile37')
    return panel('Pianificazione finanziaria',visualButton('Previsione incassi','Incassi annui · '+scenarios[p.mode]+' ›<strong>'+fmt(s)+'</strong>'+small('Media lorda prevista '+fmt(Math.round(s/12))+' al mese'),()=>details(5),'hero37')+
@@ -285,5 +324,5 @@ const pockets37=(()=>{
      (!copy&&x.asd37?'<option selected value="'+esc(x.asd37)+'">Mantieni collegamento</option>':'')+
      events.map(e=>'<option value="'+esc(e.key)+'">'+esc(it(e.d)+' · '+e.code+' · '+fmt(e.v))+'</option>').join('')+'</select></label>':'')
  }
- return {names,home,options,reconcile,validatePlan,view,split,targets,allocate,spendable}
+ return {coverage,names,home,options,reconcile,validatePlan,view,split,targets,allocate,spendable}
 })()
