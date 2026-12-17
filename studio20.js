@@ -68,7 +68,7 @@ function project20(snap=db.gym20,rate=db.rate20??85,last=end(shift(today.slice(0
  contractDates.push(x.end)
  }
  }
- return {...stats,events:events.filter(e=>!db.excluded20?.includes(e.key)),all:events,packs,contractDates}
+ return {...stats,events:events.filter(e=>!db.excluded20?.includes(e.key)&&!db.rows.some(x=>x.t==='Entrata'&&x.c===pro&&x.asd37===e.key&&x.d<=today)),all:events,packs,contractDates}
 }
 function studioEvents20(events,rate=db.rate20??85){
  if(!db.gym20||!db.use20)return
@@ -81,7 +81,7 @@ function studioEvents20(events,rate=db.rate20??85){
  }
 }
 function month20(k){
- const a=project20().all.filter(x=>x.d.startsWith(k)).sort((a,b)=>a.d.localeCompare(b.d))
+ const a=project20().all.filter(x=>x.d.startsWith(k)&&!db.rows.some(r=>r.asd37===x.key&&r.t==='Entrata'&&r.c===pro&&r.d<=today)).sort((a,b)=>a.d.localeCompare(b.d))
  modal('Incassi · '+monthName(k),small('Deseleziona una rata già incassata o da escludere. La modifica vale solo per questa previsione.')+a.map((x,i)=>'<label class="switch18"><input type="checkbox" id="r20_'+i+'" '+(db.excluded20?.includes(x.key)?'':'checked')+'>'+it(x.d)+' · '+x.code+' · '+x.title+' · '+fmt(x.v)+'</label>').join(''),()=>{
  const excluded=new Set(db.excluded20||[])
  a.forEach((x,i)=>$('r20_'+i).checked?excluded.delete(x.key):excluded.add(x.key))

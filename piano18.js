@@ -33,7 +33,7 @@ function edit18(y){
  small('Gli acconti riguardano il solo anno di reddito. Escludi i saldi di anni precedenti e gli altri tributi.')+
  '<h3>Profilo · forfettario</h3>'+grid([['coeff18','Redditività %',r.coeff],['flat18','Imposta %',r.flat],['gs18','Gestione Separata %',r.rate]].map(([k,t,v])=>input(k,t,v,'number','min="0" max="100" step="0.01" required')).join('')+sel('split18','Primo acconto imposta %',['50','40'],String(r.split)))+
  '<h3>Importi del commercialista</h3>'+small('Facoltativi. Se li inserisci entrambi, hanno priorità sul modello e sul budget annuale. Inserisci il totale di ogni scadenza, anche se già pagata.')+
- grid(opt('jun18','Giugno '+y)+opt('nov18','Novembre '+y))+money('reserve18','Fondo F24 attuale · condiviso fra gli anni',db.fund||0),()=>{
+ grid(opt('jun18',(db.pockets37?.june===7?'Luglio ':'Giugno ')+y)+opt('nov18','Novembre '+y))+money('reserve18','Fondo F24 attuale · condiviso fra gli anni',db.fund||0),()=>{
  const u={...s}
  for(const k of ['base18','ded18','ai18','at18','jun18','nov18'])u[k]=val(k)===''?null:eur(k)
  for(const k of ['coeff18','flat18','gs18','split18'])u[k]=Number(val(k))
@@ -71,7 +71,7 @@ function taxPanel18(){
  fund29(r,fund)+'<details class="fold"><summary>Calendario F24</summary><div class="hero18">'+small(label+' · pagamenti '+y)+'<strong>'+fmt(r.total)+'</strong>'+small('Redditi '+r.b+' · '+fmt(r.gross)+(r.s.base18!=null?' indicati':' registrati'))+'</div>'+
  (r.manual?'':small(warn))+
  (r.s.tax!=null&&!r.manual?small('Budget manuale '+fmt(r.s.tax)+' mantenuto per gli scenari. Qui vedi il calcolo fiscale separato.'):'')+
- cards17(card('Giugno',r.june,r.leftJ,'Saldo e primo acconto')+card('Novembre',r.nov,r.leftN,'Secondo acconto'))+
+ cards17(card((db.pockets37?.june===7?'Luglio':'Giugno'),r.june,r.leftJ,'Saldo e primo acconto')+card('Novembre',r.nov,r.leftN,'Secondo acconto'))+
  line('F24 registrati',fmt(r.paidOut))+'</details>'+
  (y!==next18()?small('Confronto indipendente con il fondo di oggi. Non sommare la copertura di anni diversi.'):'')+
  tools(button('Aggiorna fondo',()=>modal('Fondo F24',money('pot18','Totale già accantonato',fund)+small('Riduce la disponibilità libera. Non è una spesa.'),()=>{let v=eur('pot18');if(v<0)throw Error('Importo non valido');db.fund=v;save()}),'cta')+button('Prova altri incassi',()=>scenario18(r))) )+calc18(r))
@@ -80,7 +80,7 @@ function scenario18(r){
  modal('Simula gli incassi '+r.b,money('what18','Incassi fiscali totali dell’anno',r.gross)+small('Prova temporanea. Usa il modello fiscale anche se hai inserito F24 manuali.')+'<div id="result18" aria-live="polite"></div>')
  const update=()=>{try{
  const gross=eur('what18'),x=fiscal18(r.y,{base18:gross,jun18:null,nov18:null})
- $('result18').innerHTML=gross<0||!x.ok?small('Verifica importo e regime.'):line('Giugno '+r.y,fmt(x.june))+line('Novembre '+r.y,fmt(x.nov))+line('Totale stimato',fmt(x.total))+line('Differenza sul piano',signed(x.total-r.total))
+ $('result18').innerHTML=gross<0||!x.ok?small('Verifica importo e regime.'):line((db.pockets37?.june===7?'Luglio ':'Giugno ')+r.y,fmt(x.june))+line('Novembre '+r.y,fmt(x.nov))+line('Totale stimato',fmt(x.total))+line('Differenza sul piano',signed(x.total-r.total))
  }catch{$('result18').textContent='Verifica l’importo'}}
  $('what18').oninput=update;update()
 }
@@ -92,5 +92,5 @@ function cashOption18(){
  return '<label class="switch18"><input type="checkbox" id="include18" onchange="refresh18()"> Includi F24 '+r.y+' nella simulazione</label>'+small('Aggiunge solo le scadenze future entro 365 giorni · '+dates.map(x=>it(x.d)+' '+fmt(-x.v)).join(' · ')+'. Verifica i pagamenti con altre categorie.')
 }
 function taxEvents18(r){
- return [{d:r.y+'-06-30',v:-r.leftJ},{d:r.y+'-11-30',v:-r.leftN}].filter(x=>x.v&&x.d>today&&x.d<=addDays(today,365))
+ return [{d:r.y+(db.pockets37?.june===7?'-07-31':'-06-30'),v:-r.leftJ},{d:r.y+'-11-30',v:-r.leftN}].filter(x=>x.v&&x.d>today&&x.d<=addDays(today,365))
 }

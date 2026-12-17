@@ -3,7 +3,7 @@ function goal28(k=today.slice(0,7)){
  const y=k.slice(0,4),target=db.savings28?.[y]||0
  const rows=period(y,flows().filter(x=>!x.virtual)),prior=net(rows.filter(x=>x.d<k+'-01'))
  const months=13-Number(k.slice(-2))
- return {y,target,prior,done:net(rows),months,quota:target?Math.max(0,Math.ceil((target-prior)/months)):db.target||0}
+ return {y,target,prior,done:net(rows),months,quota:target?Math.max(0,Math.ceil((target-prior)/months)):db.pockets37?.saving??(db.target||0)}
 }
 function editGoal28(year=today.slice(0,4)){
  const g=goal28(year+'-01')
@@ -77,6 +77,10 @@ function planning28(){
 }
 function summary28(){
  const h=history25(),a=allowance25(h,plan25()),g=goal28(),ok=liquidKnown()&&h.n
+ if(db.pockets37&&ok){
+ const p=db.pockets37,cap=pockets37.spendable(p,pockets37.view(p,liquid()).a)
+ a.cap=Math.min(cap,a.cap);a.daily=Math.min(a.daily,Math.floor(cap/(1+dayNum(end(today.slice(0,7)))-dayNum(today))))
+ }
  const projection=ok?scenario25(h,db.rate20??85,.5).points.find(x=>x.days===180).b:NaN
  const tile=(title,value,sub,fn,cls)=>visualButton(title,small(title)+'<b>'+value+'</b>'+small(sub),fn,'tile28 '+cls)
  return '<div class="today28">'+tile('Spendibile oggi',ok?fmt(a.daily):'—',ok?fmt(a.cap)+' fino a fine mese':'Completa saldi e storico',()=>{tab28='Budget';jump(5)},'mint28')+
