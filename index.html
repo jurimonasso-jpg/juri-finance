@@ -602,9 +602,9 @@ function homeCards35(){
  const count=(+hi.slice(0,4)- +lo.slice(0,4))*12+ +hi.slice(5,7)- +lo.slice(5,7)+1
  const span=small(it(lo)+' – '+it(hi))
  const options=extraRange||homeAnnual?'':tools([false,true].map(v=>button(v?'12 mesi':'Mese selezionato',()=>{rolling35=v;render()},v===rolling35?'cta':'')).join(''))
- const split=db.pockets37?'':panel('Composizione delle spese',options+span+split15(rows,count))
+ const split=panel('Composizione delle spese',options+span+split15(rows,count))
  const detail='<section><details class="fold" '+(categoriesOpen35?'open':'')+' ontoggle="if(this.isConnected)categoriesOpen35=this.open"><summary>'+stamp('Dettaglio categorie','#9D90EB')+'<span>Dettaglio categorie</span></summary>'+span+categoryBody35(rows)+'</details></section>'
- return '<div id="homeCards35">'+split+(db.pockets37?detail.replace('</summary>','</summary>'+options):detail+studio20())+'</div>'
+ return '<div id="homeCards35">'+split+detail+studio20()+'</div>'
 }
 function dashboard(){
 const yr=homeAnnual?homeYear:year(),stop=yr===today.slice(0,4)?today:yr+'-12-31'
