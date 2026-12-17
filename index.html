@@ -175,7 +175,23 @@ main>[hidden],main>.tools>[hidden]{display:none!important}
 #view .tile37 small{font-size:14px}
 #view .tile37:hover{border-color:#21B98C}
 @media(max-width:380px){#view .tile37{padding:9px}}
-</style><link rel="stylesheet" href="./stile30.css"><link rel="stylesheet" href="./home31.css"><link rel="stylesheet" href="./categorie32.css"><script src="./salvadanai37.js?v=38"></script><script src="./categorie32.js"></script><script src="./home31.js"></script>
+#view .plan39{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0}
+#view .plan39 .hero37{flex-direction:row;align-items:center;gap:14px}
+#view .plan39 .hero37 strong{display:block;margin:4px 0}
+#view .plan39 section{margin:0;min-width:0}
+#view .plan39 button:is(.jar39,.item39,.forecast39){display:flex;width:100%;text-align:left;align-items:center;gap:9px;white-space:normal;background:transparent;color:inherit;box-shadow:none;border:0;border-radius:0;padding:11px 0;min-width:0;font-weight:500;line-height:1.35}
+#view .plan39 button:is(.jar39,.item39)+button{border-top:1px solid var(--line)}
+#view .jar39 span:nth-child(2),#view .item39>div{flex:1;min-width:0}
+#view .jar39 b{white-space:nowrap}
+#view .plan39 .stamp{flex:none;width:32px;height:32px}
+#view .plan39 .pair39{display:flex;justify-content:space-between;align-items:baseline;gap:3px 8px;flex-wrap:wrap;width:100%;font-size:14px}
+#view .track39{height:8px;margin:7px 0 4px;background:#a0aec533;border-radius:8px;overflow:hidden}
+#view .track39>div{height:100%;border-radius:8px}
+#view .plan39 button.forecast39{border-radius:18px;background:#9d90eb26;flex-direction:column;align-items:flex-start;padding:18px}
+#view .forecast39 .pair39 span{font-size:19px;font-weight:750}
+#view .forecast39 small{display:block;font-size:13px;font-weight:500}
+@media(min-width:950px){#view .plan39{grid-template-columns:repeat(2,minmax(0,1fr))}#view .plan39 .hero37{grid-column:1/-1}}
+</style><link rel="stylesheet" href="./stile30.css"><link rel="stylesheet" href="./home31.css"><link rel="stylesheet" href="./categorie32.css"><script src="./salvadanai37.js?v=39"></script><script src="./categorie32.js"></script><script src="./home31.js"></script>
 <style>
 #homeCards35{display:flex;flex-direction:column;gap:14px;margin:14px 0}
 #homeCards35>section{margin:0;min-width:0}
@@ -570,7 +586,7 @@ function cashHero(y){
 function categoryBody35(a){
  return groupCards17(a)+'<details><summary>Sottocategorie</summary>'+groupCards17(a,c=>c)+'</details><details><summary>Entrate per fonte</summary>'+groupCards17(a,c=>c,inc)+'</details>'
 }
-let rolling35=true,categoriesOpen35=true
+let rolling35=true,categoriesOpen35=false
 function homeCards35(){
  const last=m===today.slice(0,7)?today:end(m)
  const [lo,hi]=extraRange?extraDates():homeAnnual?[homeYear+'-01-01',homeYear===today.slice(0,4)?today:homeYear+'-12-31']:[rolling35?shift(m,-11)+'-01':m+'-01',last]
@@ -578,9 +594,9 @@ function homeCards35(){
  const count=(+hi.slice(0,4)- +lo.slice(0,4))*12+ +hi.slice(5,7)- +lo.slice(5,7)+1
  const span=small(it(lo)+' – '+it(hi))
  const options=extraRange||homeAnnual?'':tools([false,true].map(v=>button(v?'12 mesi':'Mese selezionato',()=>{rolling35=v;render()},v===rolling35?'cta':'')).join(''))
- const split=panel('Composizione delle spese',options+span+split15(rows,count))
+ const split=db.pockets37?'':panel('Composizione delle spese',options+span+split15(rows,count))
  const detail='<section><details class="fold" '+(categoriesOpen35?'open':'')+' ontoggle="if(this.isConnected)categoriesOpen35=this.open"><summary>'+stamp('Dettaglio categorie','#9D90EB')+'<span>Dettaglio categorie</span></summary>'+span+categoryBody35(rows)+'</details></section>'
- return '<div id="homeCards35">'+split+detail+studio20()+'</div>'
+ return '<div id="homeCards35">'+split+(db.pockets37?detail.replace('</summary>','</summary>'+options):detail+studio20())+'</div>'
 }
 function dashboard(){
 const yr=homeAnnual?homeYear:year(),stop=yr===today.slice(0,4)?today:yr+'-12-31'
@@ -589,7 +605,7 @@ let y=range(flows(),yr+'-01-01',stop),a=extraRange?range(flows(),lo,hi):homeAnnu
 Flussi:()=>'<div class=pair>'+(extraRange?intervalChart(a):flowsPanel())+spendingRing(a)+'</div>',
 Sintesi:()=>panel(homeAnnual?'Riepilogo '+yr:'Dentro il mese',line('Studio · incassi attribuiti',fmt(earned(a)))+line('Entrate da dettagliare',fmt(income(a.filter(x=>x.virtual))))+line('Uscite da dettagliare',fmt(spend(a.filter(x=>x.virtual))))+line('Regali ricevuti',fmt(gifts(a)))+line('Costi professionali',fmt(business(a)))+line('Spese personali classificate',fmt(personal(a.filter(x=>!x.virtual&&x.c!==other))))+line('F24 registrati',fmt(fees(a)))+(extraRange?'':line(homeAnnual?'Budget annuo residuo':'Budget mensile residuo',fmt(budget-used),'Solo categorie con budget')+bar(used,budget))+line('Patrimonio stimato oggi',known()?fmt(worth()):'Da completare')+line('Fondo fiscale',fmt(db.fund||0))+db.goals.map(x=>line(x.n,fmt(x.b),pct(x.b,x.target))).join('')),
 Segnali:()=>extraRange?'':homeAnnual?panel('Bilancio '+yr,line('Tasso di risparmio',pct(net(y),income(y)))+line('Mesi con movimenti',new Set(y.map(x=>x.d.slice(0,7))).size)+line('Ultimo movimento',it(y.map(x=>x.d).sort().at(-1)||'—'))):coach23(m)+panel('Da tenere d’occhio',insights(m)),Scadenze:()=>db.plans.length?panel('In programma',upcoming()):'',Recenti:()=>panel('Ultime operazioni',list([...a].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5))+button('Vedi tutte',()=>drill(a),'plain'))}
-return (!db.rows.length?panel('Parti dai tuoi dati',tools(button('Ripristina JSON',()=>pick(true),'cta')+button('Importa CSV',()=>pick(false))+button('Apri demo',()=>{location.hash='demo';location.reload()}))):'')+cashHero(y)+(!db.hidden.includes('Scadenze')?nextBills():'')+homeSwitch()+figures(a,prev,!extraRange&&!homeAnnual&&m===today.slice(0,7)&&today<end(m),extraRange?'periodo':homeAnnual?'anno':'mese')+'<div class="overview">'+('<b class="'+tone(net(a))+'">Risparmio '+pct(net(a),income(a))+'</b>')+' · Ultima operazione '+it(a.map(x=>x.d).sort().at(-1)||'—')+'</div>'+(!extraRange&&!homeAnnual&&m===today.slice(0,7)?summary28():'')+(db.rows.length||db.gym20?homeCards35():'')+'<details class="fold more28"><summary>Grafici, movimenti e dettagli</summary>'+(!db.widgets.includes('Flussi')||db.hidden.includes('Flussi')?summary15():'')+db.widgets.filter(k=>!db.hidden.includes(k)).map(k=>k==='Flussi'?w[k]()+summary15():k==='Sintesi'?'<section><details class="fold"><summary>'+ (extraRange?'Dettagli periodo':homeAnnual?'Dettagli annuali':'Dettagli del mese')+'</summary>'+w[k]()+'</details></section>':w[k]()).join('')+'</details>'}
+return (!db.rows.length?panel('Parti dai tuoi dati',tools(button('Ripristina JSON',()=>pick(true),'cta')+button('Importa CSV',()=>pick(false))+button('Apri demo',()=>{location.hash='demo';location.reload()}))):'')+cashHero(y)+(!db.hidden.includes('Scadenze')?nextBills():'')+homeSwitch()+figures(a,prev,!extraRange&&!homeAnnual&&m===today.slice(0,7)&&today<end(m),extraRange?'periodo':homeAnnual?'anno':'mese')+'<div class="overview">'+('<b class="'+tone(net(a))+'">Risparmio '+pct(net(a),income(a))+'</b>')+' · Ultima operazione '+it(a.map(x=>x.d).sort().at(-1)||'—')+'</div>'+(!extraRange&&!homeAnnual&&m===today.slice(0,7)?(db.pockets37?'<details><summary>Confronti e obiettivi</summary>'+summary28()+'</details>':summary28()):'')+(db.rows.length||db.gym20?homeCards35():'')+'<details class="fold more28"><summary>Grafici, movimenti e dettagli</summary>'+(!db.widgets.includes('Flussi')||db.hidden.includes('Flussi')?summary15():'')+db.widgets.filter(k=>!db.hidden.includes(k)).map(k=>k==='Flussi'?w[k]()+summary15():k==='Sintesi'?'<section><details class="fold"><summary>'+ (extraRange?'Dettagli periodo':homeAnnual?'Dettagli annuali':'Dettagli del mese')+'</summary>'+w[k]()+'</details></section>':w[k]()).join('')+'</details>'}
 function widgets(){modal('Home',db.widgets.map((k,i)=>line(k,db.hidden.includes(k)?'Nascosto':'Visibile', '',()=>{db.hidden=db.hidden.includes(k)?db.hidden.filter(t=>t!==k):[...db.hidden,k];save()})+(i?button('↑ Sposta in alto',()=>{db.widgets.splice(i,1);db.widgets.splice(i-1,0,k);save()},'plain'):'')).join('')+small('Tocca il nome per nascondere o mostrare.'))}
 function movements(){
 let a=[...db.rows,...filter.virtual||[]].filter(x=>(!filter.ids||filter.ids.includes(x.id))&&(!filter.l||x.d>=filter.l)&&(!filter.h||x.d<=filter.h)&&(!filter.q||x.q)&&(!filter.a||[x.a,x.z].includes(filter.a))&&(!filter.c||x.c===filter.c)&&(!filter.t||x.t===filter.t)&&(!filter.s||[x.c,x.n,x.desc,x.tag,x.kind,x.need,x.v/100,x.o?.Categoria].join(' ').toLowerCase().includes(filter.s.toLowerCase()))).sort((a,b)=>b.d.localeCompare(a.d))
@@ -925,8 +941,18 @@ let snap=db.snapshot,base=snap?range(actual(),snap.d.slice(0,7)+'-01',snap.d):[]
 $('view').innerHTML='<strong class=mobile>JURI FINANCE</strong><header><div class="pageTitle">'+backArrow()+'<h1>'+(page===0?'Panoramica':pages[page])+'</h1></div>'+tools((page===0&&extraRange?'':page===0&&homeAnnual?homeYears():![1,6].includes(page)&&!(page===5&&studioOpen)?'<input aria-label="Mese" type=month value="'+m+'" onchange="if(this.value){m=this.value;from=to=\'\';render()}">':'')+eye23()+visualButton('Dati e impostazioni','<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>',()=>jump(6),'settings')+visualButton('Nuovo movimento','<span>＋ Movimento</span>',()=>edit(),'cta add'))+'</header>'+(db.demo?small('DEMO · dati simulati · esci da Dati'):'')+(snap&&[0,2,4,5].includes(page)&&(residual().length||income(base)>snap.in||spend(base)>snap.out)?small('Saldi ancorati al '+it(snap.d)+'. '+(income(base)>snap.in||spend(base)>snap.out?'⚠ Dettagli oltre il riepilogo, controlla i doppioni.':residual().length?'Dicembre '+snap.d.slice(0,4)+' include totali da dettagliare.':'Riepilogo coperto.')):'')+(free()<0&&known()?small('⚠ Fondi superiori alla liquidità'):'')+[dashboard,movements,analysis,budget,wealth,plans,dataPage][page]()+'<footer>I tuoi soldi. Il tuo tempo. Le tue scelte.</footer>'
 if(page===0){
  arrange31()
+ if(db.pockets37){
+   const sheet=$('view').querySelector('.sheet31')
+   sheet?.querySelector('.available31')?.remove()
+   if(sheet){
+     const fold=document.createElement('details')
+     fold.innerHTML='<summary>Entrate, uscite e saldo del periodo</summary>'
+     for(const el of sheet.querySelectorAll('.figures,.scope,.compare31'))fold.append(el)
+     sheet.append(fold)
+   }
+ }
  if(db.rows.length)$('view').querySelector('.sheet31')?.insertAdjacentHTML('afterend',pockets37.home())
- if(!homeAnnual&&!extraRange){
+ if(!db.pockets37&&!homeAnnual&&!extraRange){
  const link=document.createElement('div')
  link.className='open32'
  link.innerHTML=button('Spese e incassi · reale e stimato',()=>{tab28='Budget';jump(5)})

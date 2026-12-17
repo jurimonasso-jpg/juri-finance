@@ -16,6 +16,10 @@ const pockets37=(()=>{
  function validatePlan(p){
    if(p==null)return
    config(p)
+   const okCaps=v=>Array.isArray(v)&&v.length===2&&v.every(x=>x===null||valid(x)&&x>=0)
+   requireOK(!p.caps39||okCaps(p.caps39))
+   requireOK(!p.closed39||Object.values(p.closed39).every(okCaps))
+   requireOK(!p.transfers39||Array.isArray(p.transfers39)&&p.transfers39.every(e=>typeof e.k==='string'&&check(e.a,5)&&total(e.a)===0))
    requireOK(p.v===1&&/^\d{4}-\d\d-\d\d$/.test(p.date)&&check(p.open,5)&&check(p.moves,5)&&total(p.moves)===0&&
      Array.isArray(p.book)&&p.book.every(e=>typeof e.id==='string'&&check(e.a,5)&&typeof e.y==='string'&&valid(e.v)&&total(e.a)===e.v&&(!e.funded||(check(e.funded,5)&&total(e.funded)===e.v)))&&
      new Set(p.book.map(e=>e.id)).size===p.book.length&&Array.isArray(p.map)&&p.map.every(([k,i])=>typeof k==='string'&&names[i]&&Number.isInteger(i))&&
@@ -77,13 +81,82 @@ const pockets37=(()=>{
    if(x.d>now)return 0
    return b.accounts.reduce((v,a)=>a.k!=='Liquido'||(a.asof&&x.d<=a.asof)?v:v+(a.n===x.a?x.v:a.n===x.z?-x.v:0),0)
  }
+ // Rebuild virtual transfers from the journal, so edits, deletes and refunds are reversible.
+ function classify(p){
+   const book=new Map(p.book.map(e=>[e.id,e]))
+   return x=>book.get(x.id)?.a.findIndex(v=>v!==0)??x.jar37??bucket(x.c,p)
+ }
+ function suggested(p,k=current()){
+   const tag=classify(p),months=new Map(),proByMonth=new Map()
+   for(const x of db.rows){
+     const key=x.d.slice(0,7)
+     if(key>=k||key<shift(k,-24)||(!cost(x)&&!(x.t==='Entrata'&&x.c===pro)))continue
+     if(!months.has(key))months.set(key,zeros())
+     const v=months.get(key)
+     if(cost(x))v[tag(x)]+=cost(x)
+     else proByMonth.set(key,(proByMonth.get(key)||0)+x.v)
+   }
+   const records=[...months.values()]
+
+   const keys=[...months.keys()],low=keys.filter(k=>(proByMonth.get(k)||0)*(10000-p.rate)<month(p)*10000).length
+   const caps=[1,2].map(i=>{
+     const base=i===1?total(p.life):p.studio
+     const amounts=records.map(a=>a[i]).sort((a,b)=>a-b)
+     const peak=amounts[Math.ceil(amounts.length*.9)-1]||0
+     return records.length<6?null:Math.ceil((Math.max(base,peak)+base*low/keys.length)/10000)*10000
+   })
+   return {caps,low,n:records.length}
+ }
+ function policy(p,k){
+   const auto=suggested(p,k)
+   return auto.caps.map((x,i)=>p.caps39?.[i]??x)
+ }
  function view(p,amount){
-   const a=p.book.reduce((v,e)=>add(v,e.a),add(p.open,p.moves))
-   const gap=amount-total(a)
-   // Balance corrections and pre-cutover changes never create taxable income.
+   const dates=new Map(db.rows.map(x=>[x.id,x.d.slice(0,7)])),months=new Map()
+   function row(k){
+     if(!months.has(k))months.set(k,{v:zeros(),saved:0})
+     return months.get(k)
+   }
+   for(const e of p.book){
+     const r=row(dates.get(e.id)||current())
+     r.v=add(r.v,e.a)
+     if(e.work||e.a[3]<0)r.saved+=e.a[3]
+   }
+   let a=add(p.open,p.moves)
+   for(const move of p.transfers39||[]){
+     a=add(a,move.a.map(x=>-x))
+     const r=row(move.k)
+     r.v=add(r.v,move.a)
+     r.saved+=Math.min(0,move.a[3])
+   }
+   const log=[]
+   const gap=amount-total(a)-total([...months.values()].map(r=>total(r.v)))
    a[3]+=gap
+   for(let k=p.date.slice(0,7);k<=current();k=shift(k,1)){
+     const r=row(k)
+     a=add(a,r.v)
+     function transfer(from,to,v){
+       if(v<=0)return
+       a[from]-=v;a[to]+=v;log.push({k,from,to,v})
+     }
+     transfer(4,1,Math.min(positive(-a[1]),positive(a[4])))
+     transfer(3,1,Math.min(positive(-a[1]),positive(r.saved),positive(a[3]-goalCash())))
+     if(k<current()){
+       const limits=p.closed39?.[k]||policy(p,k)
+       for(const i of [1,2])if(limits[i-1]!=null)transfer(i,3,a[i]-limits[i-1])
+     }
+   }
    requireOK(check(a,5)&&total(a)===amount)
-   return {a,gap}
+   return {a,gap,log}
+ }
+ function recordPolicy(p,prev){
+   if(!prev||prev.id!==p.id)return
+   p.closed39={...prev.closed39}
+   for(let k=p.date.slice(0,7);k<current();k=shift(k,1)){
+     if(!p.closed39[k])p.closed39[k]=policy(prev,k)
+   }
+   const delta=p.moves.map((x,i)=>x-prev.moves[i])
+   if(delta.some(Boolean))p.transfers39=[...(prev.transfers39||[]),{k:current(),a:delta}]
  }
  function reconcile(b,prev,now,amount){
    const p=b.pockets37
@@ -103,7 +176,7 @@ const pockets37=(()=>{
      fresh.push({id:x.id,y,v,work,d:x.d,dest})
    }
    p.book=keep
-   let held=add(p.open,p.moves)[3]+total(keep.map(e=>e.a[3]))
+   let held=view(p,amount-total(fresh.map(e=>e.v))).a[3]
    const yearUse=new Map()
    const track=e=>{if(e.work)yearUse.set(e.y,add(yearUse.get(e.y)||zeros(),e.funded||e.a))}
    keep.forEach(track)
@@ -121,6 +194,7 @@ const pockets37=(()=>{
      const change=b.fund-view(p,amount).a[0]
      p.moves[0]+=change;p.moves[4]-=change
    }
+   recordPolicy(p,prev.pockets37)
    b.fund=positive(view(p,amount).a[0])
    validatePlan(p)
  }
@@ -238,7 +312,12 @@ const pockets37=(()=>{
  function spendable(p,a){
    const events=[...scheduled19(0),...pending28()],due=zeros()
    for(const e of [...events,...taxExtras19(events)])if(e.v<0&&e.d<=addDays(today,30))due[e.tax?0:bucket(e.title||'',p)]-=e.v
-   due[1]=Math.max(due[1],total(p.life));due[2]=Math.max(due[2],p.studio);due[3]+=goalCash()
+   const tag=classify(p),rows=period(current()).filter(x=>!x.virtual&&cost(x))
+   for(const i of [1,2]){
+     const used=spend(rows.filter(x=>tag(x)===i))
+     due[i]=Math.max(due[i],(i===1?total(p.life):p.studio)-positive(used))
+   }
+   due[3]+=goalCash()
    return positive(a[4]-due[4]-total(due.slice(0,4).map((v,i)=>positive(v-a[i]))))
  }
  function fiscal(p,a){
@@ -301,20 +380,55 @@ const pockets37=(()=>{
      return line('Disponibile nel fondo',fmt(a[i]))+line('Budget mensile',fmt(Math.round(t[i]/12)))+
        (i===1?groups.map((g,j)=>line(g,fmt(p.life[j]))).join(''):'')+(i===4?line('Spendibile oggi',fmt(spendable(p,a)),'Il budget annuo residuo può essere negativo. Gli extra non usati restano disponibili.'):'')
    }
-   modal([...names,'Incassi e liquidità','I tuoi salvadanai'][i],body()+tools(button('Sposta fondi',rebalance)+button('Budget e spese',()=>report())+button('Modifica piano',settings)+button('Categorie',mapping)))
+   modal([...names,'Incassi e liquidità','I tuoi salvadanai'][i],body()+tools(button('Sposta fondi',rebalance)+button('Limiti e compensazioni',limits39)+button('Budget e spese',()=>report())+button('Modifica piano',settings)+button('Categorie',mapping)))
+ }
+ function limits39(){
+   const p=db.pockets37,{caps,n,low}=suggested(p),{log}=view(p,liquid())
+   modal('Accumulo e compensazioni',
+    small('A fine mese il saldo oltre il limite passa ai risparmi. Gli extra si accumulano senza limite.')+
+    [1,2].map((i,j)=>line(names[i],caps[j]==null?'Senza limite':fmt(caps[j]),'Limite automatico suggerito')+
+      money('cap39'+j,'Limite personale · vuoto per automatico',p.caps39?.[j])).join('')+
+    small(n+' mesi con dati negli ultimi 24 · '+low+' con incassi dopo la quota fiscale inferiori a Vita e Studio.')+
+    fold('Come funziona',small('Con almeno 6 mesi usiamo il maggiore tra budget e 90° percentile delle spese mensili. Aggiungiamo una quota del budget proporzionale ai mesi con incassi bassi e arrotondiamo ai 100 € superiori.')+small('Se Vita va in rosso, usiamo prima gli extra e poi solo il risparmio professionale del mese. Fino alla chiusura del mese le compensazioni si aggiornano con incassi e rimborsi. Nessun prelievo automatico da tasse o riserva precedente.'))+
+    '<h3>Passaggi automatici</h3>'+(log.slice().reverse().map(e=>line(names[e.from]+' → '+names[e.to],fmt(e.v),monthName(e.k))).join('')||small('Nessuna compensazione necessaria.')),()=>{
+      const values=[0,1].map(i=>val('cap39'+i)?eur('cap39'+i):null)
+      requireOK(values.every(x=>x==null||x>=0))
+      p.caps39=values;save()
+    })
+ }
+ function overview39(p){
+   const {a,log}=view(p,liquid()),t=targets(p),r=fiscal18(next18()),tag=classify(p)
+   const k=homeAnnual||extraRange?current():m
+   const rows=period(k).filter(x=>!x.virtual&&cost(x))
+   const icons=['Tasse','Casa','Studio','Obiettivi','Svago'],colors=['#e56371','#21b98c','#75b9ed','#9d90eb','#ffb35e']
+   const freeNow=spendable(p,a)
+   const jars=['Tasse','Vita quotidiana','Studio','Riserva e risparmi','Extra'].map((label,i)=>
+     visualButton(label,stamp(icons[i],colors[i])+'<span>'+label+'</span><b class="'+(a[i]<0?'neg':'')+'">'+fmt(a[i])+'</b> ›',()=>details(i),'jar39')).join('')
+   const budget=groups.map((label,j)=>{
+     const spent=spend(rows.filter(x=>tag(x)===1&&groupId(x.c)===j)),max=p.life[j],left=max-spent
+     const color=left<0?'#e56371':spent>=max*.8?'#ef9b36':'#21b98c'
+     const width=max?Math.min(100,positive(spent)*100/max):spent>0?100:0
+     return visualButton(label,stamp(label,['#9d90eb','#21b98c','#ffb35e','#e56371','#75b9ed','#9d90eb'][j])+
+       '<div><div class="pair39"><b>'+label+'</b><span class="'+(left<0?'neg':'')+'">'+(left<0?'Oltre di ':'Restano ')+fmt(Math.abs(left))+'</span></div>'+
+       '<div class="track39"><div style="width:'+width+'%;background:'+color+'"></div></div>'+
+       '<div class="pair39">'+small(fmt(spent)+' su '+fmt(max))+small(pct(spent,max))+'</div></div>',()=>report(1,k),'item39')
+   })
+   const first=r.leftJ>0,need=first?r.leftJ:r.leftN,amount=first?r.june:r.nov
+   const missing=positive(need-positive(a[0]))
+   const due=first?(p.june===7?'luglio':'giugno'):'novembre'
+   const taxBox=visualButton('Prossimo F24',stamp('Tasse','#ffb35e')+'<div><b>F24 · '+(r.ok&&need?due+' ':'')+r.y+'</b>'+
+     (!r.ok?small('Completa le previsioni'):need?meter17(amount-missing,amount,'sun')+small('Pagato e coperto '+fmt(amount-missing)+' su '+fmt(amount))+small(missing?'Da accantonare '+fmt(missing):'Coperto · da versare '+fmt(need)):small('Nessun residuo previsto'))+'</div>',()=>details(0),'item39')
+   return '<div class="plan39">'+visualButton('Extra disponibili oggi',stamp('Budget','#21b98c')+'<div>Extra disponibili oggi<strong>'+fmt(freeNow)+'</strong>'+small('Dopo gli impegni dei prossimi 30 giorni ›')+'</div>',()=>details(6),'hero37')+
+    panel('I miei salvadanai',jars+(a.some(v=>v<0)?button('Deficit · sposta fondi',rebalance,'neg'):'')+tools(button(log.length?'Compensazioni e limiti':'Limiti di accumulo',limits39)+button('Sposta fondi',rebalance)))+
+    panel('Budget del mese · '+monthName(k),budget.slice(0,4).join('')+fold('Cura personale e animali',budget.slice(4).join(''))+
+      tools(button('Tutte le categorie ›',()=>report(1,k))+button('Modifica piano',settings)))+
+    '<section>'+taxBox+'</section>'+
+    visualButton('Previsioni annuali','<b>Previsioni · '+scenarios[p.mode]+' ›</b><div class="pair39"><span>'+small('Incassi annui')+fmt(p.sales[p.mode])+'</span><span>'+small(t[4]<0?'Deficit mensile':'Extra medi al mese')+fmt(Math.round(t[4]/12))+'</span></div>',()=>details(5),'forecast39')+'</div>'
  }
  function home(){
    const p=db.pockets37
    if(!p)return panel('Pianificazione finanziaria',visualButton('Configura i salvadanai','<strong>Dividi la liquidità in 5 fondi ›</strong>'+small(seed?'Piano personalizzato · controlla e attiva':'Stima basata sullo storico'),settings,'hero37'))
-   const {a}=view(p,liquid()),s=p.sales[p.mode],extra=targets(p)[4]
-   const tile=(i,n,v,icon,col)=>visualButton(n+' '+fmt(v),stamp(icon,col)+small(n)+'<strong class="'+(v<0?'neg':'')+'">'+fmt(v)+'</strong>',()=>details(i),'tile37')
-   return panel('Pianificazione finanziaria',visualButton('Previsione incassi','Incassi annui · '+scenarios[p.mode]+' ›<strong>'+fmt(s)+'</strong>'+small('Media lorda prevista '+fmt(Math.round(s/12))+' al mese'),()=>details(5),'hero37')+
-    '<div class="tiles37">'+tile(6,'Liquidità libera',spendable(p,a),'Budget','#21B98C')+tile(0,'Fondo tasse',a[0],'Tasse','#E56371')+
-    tile(1,'Vita al mese',total(p.life),'Casa','#75B9ED')+tile(2,'Studio al mese',p.studio,'Studio','#FFB35E')+
-    tile(3,'Riserva e risparmi',a[3],'Obiettivi','#9D90EB')+tile(4,'Extra stimati al mese',Math.round(extra/12),'Svago','#55CDB3')+'</div>'+
-    (a.some(v=>v<0)?button('Fondi in deficit · '+names.filter((_,i)=>a[i]<0).join(', '),()=>details(6),'neg'):'')+
-    (extra<0?small('Lo scenario non copre gli obiettivi. Riduci il budget o cambia previsione.'):'')+
-    tools(button('Budget e spese',()=>report())+button('Modifica piano',settings)))
+   return overview39(p)
  }
  function options(x,copy=false){
    if(!db.pockets37)return ''
