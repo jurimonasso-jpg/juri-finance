@@ -328,10 +328,15 @@ const pockets37=(()=>{
     (r.ok?coverage(r,f,p.june)+line('Da accantonare',fmt(missing),left?'Copertura '+pct(Math.min(left,f),left):'Coperto')+
     line('Al mese',fmt(Math.max(Math.ceil(positive(r.leftJ-f)/monthsTo(p.june)),Math.ceil(missing/monthsTo(11)))),'Per coprire entrambe le scadenze')+line('Quota media necessaria',pct(missing,rem),'Sugli incassi residui dello scenario '+r.y+' · verifica le date degli incassi')+small(r.manual?'Importi comunicati':'Stima dal modello F24 · '+r.missing+' parametri storici stimati'):small('Dati fiscali insufficienti'))+button('Correggi F24 e acconti',()=>edit18(r.y))
  }
- function report(size=1,k=current()){
-   const p=db.pockets37,rolling=size===0,n=size||12
+ let size40=1,anchor40='',base40=''
+ function budgetWindow(size,k){
+   const rolling=size===0,n=size||12
    const lo=rolling?shift(k,-11):shift(k,-((+k.slice(-2)-1)%n)),hi=end(shift(lo,n-1))
-   const rows=range(flows().filter(x=>!x.virtual&&cost(x)),lo+'-01',hi),old=historyRows(),t=targets(p)
+   const rows=range(flows().filter(x=>!x.virtual&&cost(x)),lo+'-01',hi)
+   return {rolling,n,lo,hi,rows}
+ }
+ function report(size=1,k=current()){
+   const p=db.pockets37,{rolling,n,lo,hi,rows}=budgetWindow(size,k),old=historyRows(),t=targets(p)
    const book=new Map(p.book.map(e=>[e.id,e]))
    const tag=x=>book.get(x.id)?.a.findIndex(v=>v!==0)??x.jar37??bucket(x.c,p)
    function item(label,fn,annual){
@@ -398,20 +403,36 @@ const pockets37=(()=>{
  }
  function overview39(p){
    const {a,log}=view(p,liquid()),t=targets(p),r=fiscal18(next18()),tag=classify(p)
-   const k=homeAnnual||extraRange?current():m
-   const rows=period(k).filter(x=>!x.virtual&&cost(x))
+   const base=homeAnnual?homeYear+'-'+current().slice(-2):extraRange?extraDates()[1].slice(0,7):m
+   if(base!==base40){base40=base;anchor40=base}
+   const k=anchor40,{n,lo,hi,rows}=budgetWindow(size40,k)
+   const label=n===1?monthName(lo):n===12?lo.slice(0,4):monthName(lo).split(' ')[0]+' – '+monthName(hi.slice(0,7))
+   function change(size,key,id){
+     const root=$('budget40'),top=root.getBoundingClientRect().top,open=root.parentElement.querySelector('details')?.open
+     size40=size;anchor40=key;render()
+     const next=$('budget40')
+     if(!next)return
+     if(open)next.parentElement.querySelector('details').open=true
+     next.querySelectorAll('button')[id].focus({preventScroll:true})
+     scrollBy(0,next.getBoundingClientRect().top-top)
+   }
+   const filters='<div id="budget40"><div role="group" aria-label="Durata del budget">'+
+     [1,3,6,12].map((v,i)=>button(['Mese','Trimestre','Semestre','Anno'][i],()=>change(v,k,i)).replace('<button','<button aria-pressed="'+(v===n)+'"')).join('')+
+     '</div><div>'+visualButton('Periodo precedente','‹',()=>change(n,shift(k,-n),4))+
+     '<b aria-live="polite">'+label+'</b>'+button('Oggi',()=>change(n,current(),5))+
+     visualButton('Periodo successivo','›',()=>change(n,shift(k,n),6))+'</div></div>'
    const icons=['Tasse','Casa','Studio','Obiettivi','Svago'],colors=['#e56371','#21b98c','#75b9ed','#9d90eb','#ffb35e']
    const freeNow=spendable(p,a)
    const jars=['Tasse','Vita quotidiana','Studio','Riserva e risparmi','Extra'].map((label,i)=>
      visualButton(label,stamp(icons[i],colors[i])+'<span>'+label+'</span><b class="'+(a[i]<0?'neg':'')+'">'+fmt(a[i])+'</b> ›',()=>details(i),'jar39')).join('')
    const budget=groups.map((label,j)=>{
-     const spent=spend(rows.filter(x=>tag(x)===1&&groupId(x.c)===j)),max=p.life[j],left=max-spent
+     const spent=spend(rows.filter(x=>tag(x)===1&&groupId(x.c)===j)),max=p.life[j]*n,left=max-spent
      const color=left<0?'#e56371':spent>=max*.8?'#ef9b36':'#21b98c'
      const width=max?Math.min(100,positive(spent)*100/max):spent>0?100:0
      return visualButton(label,stamp(label,['#9d90eb','#21b98c','#ffb35e','#e56371','#75b9ed','#9d90eb'][j])+
        '<div><div class="pair39"><b>'+label+'</b><span class="'+(left<0?'neg':'')+'">'+(left<0?'Oltre di ':'Restano ')+fmt(Math.abs(left))+'</span></div>'+
        '<div class="track39"><div style="width:'+width+'%;background:'+color+'"></div></div>'+
-       '<div class="pair39">'+small(fmt(spent)+' su '+fmt(max))+small(pct(spent,max))+'</div></div>',()=>report(1,k),'item39')
+       '<div class="pair39">'+small(fmt(spent)+' su '+fmt(max))+small(pct(spent,max))+'</div></div>',()=>report(n,k),'item39')
    })
    const first=r.leftJ>0,need=first?r.leftJ:r.leftN,amount=first?r.june:r.nov
    const missing=positive(need-positive(a[0]))
@@ -420,8 +441,8 @@ const pockets37=(()=>{
      (!r.ok?small('Completa le previsioni'):need?meter17(amount-missing,amount,'sun')+small('Pagato e coperto '+fmt(amount-missing)+' su '+fmt(amount))+small(missing?'Da accantonare '+fmt(missing):'Coperto · da versare '+fmt(need)):small('Nessun residuo previsto'))+'</div>',()=>details(0),'item39')
    return '<div class="plan39">'+visualButton('Extra disponibili oggi',stamp('Budget','#21b98c')+'<div>Extra disponibili oggi<strong>'+fmt(freeNow)+'</strong>'+small('Dopo gli impegni dei prossimi 30 giorni ›')+'</div>',()=>details(6),'hero37')+
     panel('I miei salvadanai',jars+(a.some(v=>v<0)?button('Deficit · sposta fondi',rebalance,'neg'):'')+tools(button(log.length?'Compensazioni e limiti':'Limiti di accumulo',limits39)+button('Sposta fondi',rebalance)))+
-    panel('Budget del mese · '+monthName(k),budget.slice(0,4).join('')+fold('Cura personale e animali',budget.slice(4).join(''))+
-      tools(button('Tutte le categorie ›',()=>report(1,k))+button('Modifica piano',settings)))+
+    panel('Budget per categoria',filters+budget.slice(0,4).join('')+fold('Cura personale e animali',budget.slice(4).join(''))+
+      tools(button('Tutte le categorie ›',()=>report(n,k))+button('Modifica piano',settings)))+
     '<section>'+taxBox+'</section>'+
     visualButton('Previsioni annuali','<b>Previsioni · '+scenarios[p.mode]+' ›</b><div class="pair39"><span>'+small('Incassi annui')+fmt(p.sales[p.mode])+'</span><span>'+small(t[4]<0?'Deficit mensile':'Extra medi al mese')+fmt(Math.round(t[4]/12))+'</span></div>',()=>details(5),'forecast39')+'</div>'
  }
