@@ -44,7 +44,10 @@ function variable28(h){
 }
 function pending28(){
  const names=new Set(db.accounts.filter(a=>a.k==='Liquido').map(a=>a.n))
- return db.plans.filter(p=>p.d<=today&&p.t==='Uscita'&&names.has(p.a)).map(p=>({d:today,v:p.v,expense:-p.v,tax:p.c===tax,title:p.c,pending:true,period:p.d.slice(0,7),long:intervals[p.repeat]>1}))
+ const due=db.plans.filter(p=>p.d<=today&&p.t==='Uscita'&&names.has(p.a))
+ const pending=due.filter(p=>!repeats(p)).map(x=>({x,d:x.d}))
+ pending.push(...bills42(due.filter(recurringExpense)).dates.filter(e=>e.d<=today))
+ return pending.map(({x:p,d})=>({jar37:p.jar37,d:today,v:p.v,expense:-p.v,tax:p.c===tax,title:p.c,pending:true,period:d.slice(0,7),long:intervals[p.repeat]>1}))
 }
 let tab28='Budget'
 function planning28(){

@@ -309,9 +309,12 @@ const pockets37=(()=>{
      p.limits=limits;p.map=cs.map((c,i)=>[c,names.indexOf(val('mc'+i))]);save()
    })
  }
+ function destination42(e,p){
+   return Number.isInteger(e.jar37)&&names[e.jar37]?e.jar37:e.tax?0:bucket(e.c||e.title||'',p)
+ }
  function spendable(p,a){
    const events=[...scheduled19(0),...pending28()],due=zeros()
-   for(const e of [...events,...taxExtras19(events)])if(e.v<0&&e.d<=addDays(today,30))due[e.tax?0:bucket(e.title||'',p)]-=e.v
+   for(const e of [...events,...taxExtras19(events)])if(e.v<0&&e.d<=addDays(today,30))due[destination42(e,p)]-=e.v
    const tag=classify(p),rows=period(current()).filter(x=>!x.virtual&&cost(x))
    for(const i of [1,2]){
      const used=spend(rows.filter(x=>tag(x)===i))
@@ -459,5 +462,5 @@ const pockets37=(()=>{
      (!copy&&x.asd37?'<option selected value="'+esc(x.asd37)+'">Mantieni collegamento</option>':'')+
      events.map(e=>'<option value="'+esc(e.key)+'">'+esc(it(e.d)+' · '+e.code+' · '+fmt(e.v))+'</option>').join('')+'</select></label>':'')
  }
- return {coverage,names,home,options,reconcile,validatePlan,view,split,targets,allocate,spendable}
+ return {destination42,coverage,names,home,options,reconcile,validatePlan,view,split,targets,allocate,spendable}
 })()

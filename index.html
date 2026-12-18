@@ -199,7 +199,18 @@ main>[hidden],main>.tools>[hidden]{display:none!important}
 #view #budget40 button[aria-label]{font-size:24px}
 #view #budget40 button[aria-label],#view #budget40 div+div button{background:#8194aa14;padding:0 7px}
 @container(max-width:278px){#budget40>div:first-child{grid-template-columns:1fr 1fr}}
-</style><link rel="stylesheet" href="./stile30.css"><link rel="stylesheet" href="./home31.css"><link rel="stylesheet" href="./categorie32.css"><script src="./salvadanai37.js?v=40"></script><script src="./categorie32.js"></script><script src="./home31.js"></script>
+#view .shortcut42{display:block;width:100%;margin:12px 0 4px;padding:13px;border:1px solid var(--line);border-radius:16px;box-shadow:none;background:var(--p);color:var(--t);text-align:left;white-space:normal}
+.head42,.bill42 summary{display:flex;align-items:center;gap:9px}
+.head42 b,.bill42 summary>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.totals42{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 4px}
+.totals42>span{display:grid;padding:9px;background:#8194aa13;border-radius:12px;overflow-wrap:anywhere}
+.totals42 b{font-size:clamp(15px,4.2vw,20px)}
+#box .bill42{border:0;border-bottom:1px solid var(--line);background:transparent;padding:10px 0;margin:0}
+#box .bill42 summary{display:flex;cursor:pointer;font-size:15px;list-style:none}
+.bill42 summary>span:last-child{text-align:right}
+.bill42 small{display:block;font-size:12px;font-weight:450}
+.bill42 .stamp{flex:none}
+</style><link rel="stylesheet" href="./stile30.css"><link rel="stylesheet" href="./home31.css"><link rel="stylesheet" href="./categorie32.css"><script src="./salvadanai37.js?v=42"></script><script src="./categorie32.js"></script><script src="./home31.js"></script>
 <style>
 #homeCards35{display:flex;flex-direction:column;gap:14px;margin:14px 0}
 #homeCards35>section{margin:0;min-width:0}
@@ -208,7 +219,7 @@ main>[hidden],main>.tools>[hidden]{display:none!important}
 @media(min-width:1000px){#homeCards35{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#homeCards35>section:nth-child(2){grid-column:2;grid-row:1/3}}
 </style>
 <aside id=nav></aside><main id=view></main><dialog id=box></dialog><div role=status id=msg></div><input hidden type=file id=file>
-<script src="./piano18.js?v=38"></script><script src="./equilibrio26.js"></script><script src="./schede29.js"></script><script src="./oggi28.js"></script><script src="./strumenti23.js"></script><script src="./sync21.js"></script><script src="./studio20.js"></script><script src="./piano19.js"></script><script>
+<script src="./piano18.js?v=38"></script><script src="./equilibrio26.js"></script><script src="./schede29.js"></script><script src="./oggi28.js?v=42"></script><script src="./strumenti23.js"></script><script src="./sync21.js"></script><script src="./studio20.js"></script><script src="./piano19.js"></script><script>
 'use strict'
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pad=x=>String(x).padStart(2,'0'),iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),today=iso(new Date()),shift=(m,i)=>iso(new Date(+m.slice(0,4),+m.slice(5,7)-1+i,1)).slice(0,7),end=m=>iso(new Date(+m.slice(0,4),+m.slice(5,7),0)),it=d=>d.split('-').reverse().join('/'),fmt=v=>Number.isFinite(v)?((v||0)/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'}):'—',pct=(x,y)=>y?(100*x/y).toFixed(1).replace('.',',')+'%':'—',sum=(a,f=x=>x)=>a.reduce((s,x)=>s+f(x),0),uid=()=>crypto.randomUUID(),months='Gen Feb Mar Apr Mag Giu Lug Ago Set Ott Nov Dic'.split(' ')
 const pro='Incassi professionali',gift='Regali ricevuti',tax='Tasse e F24',work='Studio',home='Casa e immobili',fun='Intrattenimento',food='Alimentazione',care='Cura personale',other='Da verificare',cats=[pro,gift,'Altre entrate','Rendimenti',tax,other]
@@ -356,14 +367,58 @@ function suggestions(){
  }
  return choices.sort((a,b)=>a.next.d.localeCompare(b.next.d))
 }
+// One occurrence per outstanding billing date. Never write projections into db.rows.
+function bills42(plans=db.plans.filter(recurringExpense)){
+ const k=today.slice(0,7),next=shift(k,1),until=addDays(today,30),last=[end(next),until].sort().at(-1)
+ const dates=[],amounts=[0,0],funds=[0,0,0,0,0]
+ let late=0
+ for(const x of plans){
+   const liquidAccount=db.accounts.some(a=>a.k==='Liquido'&&a.n===x.a)
+   const step={...x,anchor:x.anchor||+x.d.slice(-2)}
+   while(step.d<=last){
+     const d=step.d
+     if(d<today)late-=x.v
+     else if(d<=end(next))amounts[d.startsWith(k)?0:1]-=x.v
+     if(d<=until&&db.pockets37&&liquidAccount)funds[pockets37.destination42(x,db.pockets37)]-=x.v
+     if(d<=end(next))dates.push({d,x})
+     if(!repeats(x))break
+     const after=advance(step)
+     if(after<=d)break
+     step.d=after
+   }
+   if(x.d>end(next))dates.push({d:x.d,x})
+ }
+ return {dates:dates.sort((a,b)=>a.d.localeCompare(b.d)),amounts,late,funds}
+}
+function totals42(b){
+ return '<span class="totals42">'+['Questo mese','Mese prossimo'].map((label,i)=>'<span>'+small(label)+'<b class="neg">'+fmt(-b.amounts[i])+'</b></span>').join('')+'</span>'+
+ (b.late?small('Scadute da verificare · '+fmt(b.late)):'')
+}
+function shortcut42(){
+ const plans=db.plans.filter(x=>x.t==='Uscita')
+ return visualButton('Spese ricorrenti','<span class="head42">'+stamp('Mesi','#75B9ED')+'<b>Spese ricorrenti</b> ›</span>'+
+ (plans.length?totals42(bills42(plans))+small('Incluse le uscite singole programmate'):small('Programma abbonamenti e bollette')),recurringDialog,'shortcut42')
+}
+function schedule42(b){
+ const funds=db.pockets37?'<details><summary>Impegni nei fondi · '+fmt(sum(b.funds))+'</summary>'+small('Conti liquidi · oggi e prossimi 30 giorni, incluse le scadute. Questi importi sono già considerati nella disponibilità.')+
+ b.funds.map((v,i)=>v?line(pockets37.names[i],fmt(v)):'').join('')+'</details>':''
+ return totals42(b)+small('Ricorrenze e uscite singole programmate, da oggi a fine mese e nel mese successivo. Scadute indicate a parte.')+funds+
+ b.dates.map(({d,x},i)=>{
+   const first=d===x.d
+   const row=stamp(x.c)+'<span>'+esc(x.n||x.c)+small(x.a+' · '+(repeats(x)?x.repeat:'Singola'))+'</span><span><b class="neg">'+fmt(x.v)+'</b>'+small((d<today?'Scaduta · ':d===today?'Oggi · ':'')+it(d))+'</span>'
+   return (i===0||!b.dates[i-1].d.startsWith(d.slice(0,7))?'<h3>'+esc(monthName(d.slice(0,7)))+'</h3>':'')+
+    '<details class="bill42"><summary>'+row+'</summary>'+
+    (first?upcoming([x]):small('Proiezione della stessa serie. Prima verifica la scadenza del '+it(x.d)+'.'))+'</details>'
+ }).join('')
+}
 function recurring(){
  const plans=db.plans.filter(recurringExpense)
  const annual=sum(plans,x=>-x.v*(intervals[x.repeat]?12/intervals[x.repeat]:52))
  let offers=suggestions()
  return panel('Spese ricorrenti',tools(button('＋ Nuova ricorrenza',()=>edit({t:'Uscita',repeat:'Mensile',kind:'Fissa'},false,true),'cta'))+
  small('Alla scadenza conferma il pagamento. Puoi cambiare la cifra della singola bolletta. Le previsioni non modificano il saldo.')+
- line('Impegno medio',fmt(annual/12)+'/mese',fmt(annual)+'/anno · '+hours(annual/12)+'/mese · proiezione su 12 mesi')+
- (plans.length?upcoming(plans):small('Nessuna spesa ricorrente attiva.'))+
+ line('Media delle sole ricorrenze',fmt(annual/12)+'/mese',fmt(annual)+'/anno · '+hours(annual/12)+'/mese · proiezione su 12 mesi')+
+ (db.plans.some(x=>x.t==='Uscita')?schedule42(bills42(db.plans.filter(x=>x.t==='Uscita'))):small('Nessuna spesa ricorrente attiva.'))+
  (offers.length?'<h3>Dal tuo storico</h3>'+small('Controlla la prossima data e conferma solo i servizi ancora attivi.')+offers.map(({x,next,detail})=>line(x.n||x.c,fmt(-x.v),x.a+' · '+next.repeat+' · prossima '+it(next.d)+' · '+detail)+button('Programma '+(x.n||x.c.split(' / ').at(-1)),()=>edit(next,false,true),'plain')).join(''):'')+
  '<details><summary>Storico servizi e spese fisse</summary>'+serviceHistory()+'</details>')
 }
@@ -589,7 +644,7 @@ function cashHero(y){
  const accounts=db.accounts.filter(a=>a.k==='Liquido')
  let left='<div class="total">'+small('Saldo totale · oggi')+'<big>'+(liquidKnown()?fmt(liquid()):'Da completare')+'</big>'+small(db.pockets37?'Libera dopo gli impegni':'Disponibile dopo i fondi')+'<b>'+(liquidKnown()?fmt(db.pockets37?pockets37.spendable(db.pockets37,pockets37.view(db.pockets37,liquid()).a):free()):'—')+'</b></div>'
  let right='<div class="wallet">'+accounts.map(a=>visualButton(a.n+' · '+fmt(balance(a)),'<span>'+glyph(/contant/i.test(a.n)?10:7)+'</span><div>'+esc(a.n)+'</div><b>'+(a.b==null?'Da impostare':fmt(balance(a)))+'</b>',()=>{filter={a:a.n};jump(1)},'balance').replace('title="'+esc(a.n+' · '+fmt(balance(a)))+'"','title="'+esc(a.n)+'"')).join('')+'</div>'
- return '<section class="hero cash">'+left+right+'</section><div class="subnav">'+button('↻ Spese ricorrenti',recurringDialog)+button('Conti e fondi',()=>jump(4))+button('Personalizza',widgets,'plain')+'</div>'
+ return '<section class="hero cash">'+left+right+'</section><div class="subnav">'+button('Conti e fondi',()=>jump(4))+button('Personalizza',widgets,'plain')+'</div>'
 }
 function categoryBody35(a){
  return groupCards17(a)+'<details><summary>Sottocategorie</summary>'+groupCards17(a,c=>c)+'</details><details><summary>Entrate per fonte</summary>'+groupCards17(a,c=>c,inc)+'</details>'
@@ -846,7 +901,7 @@ function scheduled19(rate=db.rate20??85){
  }else x.d=addDays(x.d,7*Math.floor((dayNum(today)-dayNum(x.d))/7))
  }
  while(x.d<=tail){
- if(x.d>today)events.push({d:x.d,v:delta,long:intervals[x.repeat]>1,tax:x.c===tax&&x.t==='Uscita',income:x.t==='Entrata',expense:cost(x),title:x.c||x.t})
+ if(x.d>today)events.push({jar37:x.jar37,d:x.d,v:delta,long:intervals[x.repeat]>1,tax:x.c===tax&&x.t==='Uscita',income:x.t==='Entrata',expense:cost(x),title:x.c||x.t})
  if(!repeats(x))break
  x.d=advance(x)
  }
@@ -949,6 +1004,7 @@ let snap=db.snapshot,base=snap?range(actual(),snap.d.slice(0,7)+'-01',snap.d):[]
 $('view').innerHTML='<strong class=mobile>JURI FINANCE</strong><header><div class="pageTitle">'+backArrow()+'<h1>'+(page===0?'Panoramica':pages[page])+'</h1></div>'+tools((page===0&&extraRange?'':page===0&&homeAnnual?homeYears():![1,6].includes(page)&&!(page===5&&studioOpen)?'<input aria-label="Mese" type=month value="'+m+'" onchange="if(this.value){m=this.value;from=to=\'\';render()}">':'')+eye23()+visualButton('Dati e impostazioni','<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>',()=>jump(6),'settings')+visualButton('Nuovo movimento','<span>＋ Movimento</span>',()=>edit(),'cta add'))+'</header>'+(db.demo?small('DEMO · dati simulati · esci da Dati'):'')+(snap&&[0,2,4,5].includes(page)&&(residual().length||income(base)>snap.in||spend(base)>snap.out)?small('Saldi ancorati al '+it(snap.d)+'. '+(income(base)>snap.in||spend(base)>snap.out?'⚠ Dettagli oltre il riepilogo, controlla i doppioni.':residual().length?'Dicembre '+snap.d.slice(0,4)+' include totali da dettagliare.':'Riepilogo coperto.')):'')+(free()<0&&known()?small('⚠ Fondi superiori alla liquidità'):'')+[dashboard,movements,analysis,budget,wealth,plans,dataPage][page]()+'<footer>I tuoi soldi. Il tuo tempo. Le tue scelte.</footer>'
 if(page===0){
  arrange31()
+ $('view').querySelector('.sheet31')?.insertAdjacentHTML('beforeend',shortcut42())
  if(db.pockets37){
    const sheet=$('view').querySelector('.sheet31')
    sheet?.querySelector('.available31')?.remove()
