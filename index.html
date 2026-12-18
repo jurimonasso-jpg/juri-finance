@@ -210,6 +210,31 @@ main>[hidden],main>.tools>[hidden]{display:none!important}
 .bill42 summary>span:last-child{text-align:right}
 .bill42 small{display:block;font-size:12px;font-weight:450}
 .bill42 .stamp{flex:none}
+#order45 .sort45{display:grid;grid-template-columns:38px minmax(0,1fr) repeat(3,38px);align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+#order45 .sort45 button{display:grid;place-items:center;min-height:44px;padding:0;background:transparent;color:var(--t);border:0;box-shadow:none;font-size:21px}
+#order45 .sort45 button:disabled{opacity:.42}
+#order45 .sort45 [data-do=fold]{display:block;text-align:left;font-size:12px;color:var(--g);min-height:32px}
+#order45 [data-do=drag]{touch-action:none;cursor:grab;user-select:none}
+#order45 .moving45{background:#21b98c30;border-radius:12px}
+#order45 [data-do=reset]{margin-top:14px}
+#deck45{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin:14px 0}
+#deck45>details{min-width:0;background:var(--p);border-radius:18px;border:1px solid var(--line);margin:0;padding:0 14px}
+#deck45>details>summary{cursor:pointer;padding:15px 0;font-weight:700;font-size:16px}
+#deck45>details[open]{padding-bottom:14px}
+#deck45 .plan39{margin:0;display:block}
+#deck45>details>section,#deck45 .plan39>section{border:0;padding:0;margin:0;box-shadow:none}
+#deck45 .shortcut42{margin:0;border:0;padding:0}
+#deck45 .bar20{max-width:100%}
+#deck45 .tools{flex-wrap:wrap}
+#deck45 .period45.sheet31{display:block;margin:0;padding:0}
+#deck45 .period45 .figures{margin:0}
+#deck45 .shortcut42 .head42 b{display:none}
+#deck45 .shortcut42 .head42{float:right}
+#deck45 .shortcut42 .totals42{margin-top:0}
+#deck45 .plan39 .hero37{font-size:0}
+#deck45 .plan39 .hero37 small{font-size:14px}
+#deck45 .forecast39>b{font-size:14px}
+
 </style><link rel="stylesheet" href="./stile30.css"><link rel="stylesheet" href="./home31.css"><link rel="stylesheet" href="./categorie32.css"><script src="./salvadanai37.js?v=42"></script><script src="./categorie32.js"></script><script src="./home31.js"></script>
 <style>
 #homeCards35{display:flex;flex-direction:column;gap:14px;margin:14px 0}
@@ -693,7 +718,7 @@ function cashHero(y){
  const accounts=db.accounts.filter(a=>a.k==='Liquido')
  let left='<div class="total">'+small('Saldo totale · oggi')+'<big>'+(liquidKnown()?fmt(liquid()):'Da completare')+'</big>'+small(db.pockets37?'Libera dopo gli impegni':'Disponibile dopo i fondi')+'<b>'+(liquidKnown()?fmt(db.pockets37?pockets37.spendable(db.pockets37,pockets37.view(db.pockets37,liquid()).a):free()):'—')+'</b></div>'
  let right='<div class="wallet">'+accounts.map(a=>visualButton(a.n+' · '+fmt(balance(a)),'<span>'+glyph(/contant/i.test(a.n)?10:7)+'</span><div>'+esc(a.n)+'</div><b>'+(a.b==null?'Da impostare':fmt(balance(a)))+'</b>',()=>{filter={a:a.n};jump(1)},'balance').replace('title="'+esc(a.n+' · '+fmt(balance(a)))+'"','title="'+esc(a.n)+'"')).join('')+'</div>'
- return '<section class="hero cash">'+left+right+'</section><div class="subnav">'+button('Conti e fondi',()=>jump(4))+button('Personalizza',widgets,'plain')+'</div>'
+ return '<section class="hero cash">'+left+right+'</section><div class="subnav">'+button('Conti e fondi',()=>jump(4))+button('Personalizza Home',widgets,'plain')+'</div>'
 }
 function categoryBody35(a){
  return groupCards17(a)+'<details><summary>Sottocategorie</summary>'+groupCards17(a,c=>c)+'</details><details><summary>Entrate per fonte</summary>'+groupCards17(a,c=>c,inc)+'</details>'
@@ -717,8 +742,135 @@ let y=range(flows(),yr+'-01-01',stop),a=extraRange?range(flows(),lo,hi):homeAnnu
 Flussi:()=>'<div class=pair>'+(extraRange?intervalChart(a):flowsPanel())+spendingRing(a)+'</div>',
 Sintesi:()=>panel(homeAnnual?'Riepilogo '+yr:'Dentro il mese',line('Studio · incassi attribuiti',fmt(earned(a)))+line('Entrate da dettagliare',fmt(income(a.filter(x=>x.virtual))))+line('Uscite da dettagliare',fmt(spend(a.filter(x=>x.virtual))))+line('Regali ricevuti',fmt(gifts(a)))+line('Costi professionali',fmt(business(a)))+line('Spese personali classificate',fmt(personal(a.filter(x=>!x.virtual&&x.c!==other))))+line('F24 registrati',fmt(fees(a)))+(extraRange?'':line(homeAnnual?'Budget annuo residuo':'Budget mensile residuo',fmt(budget-used),'Solo categorie con budget')+bar(used,budget))+line('Patrimonio stimato oggi',known()?fmt(worth()):'Da completare')+line('Fondo fiscale',fmt(db.fund||0))+db.goals.map(x=>line(x.n,fmt(x.b),pct(x.b,x.target))).join('')),
 Segnali:()=>extraRange?'':homeAnnual?panel('Bilancio '+yr,line('Tasso di risparmio',pct(net(y),income(y)))+line('Mesi con movimenti',new Set(y.map(x=>x.d.slice(0,7))).size)+line('Ultimo movimento',it(y.map(x=>x.d).sort().at(-1)||'—'))):coach23(m)+panel('Da tenere d’occhio',insights(m)),Scadenze:()=>db.plans.length?panel('In programma',upcoming()):'',Recenti:()=>panel('Ultime operazioni',list([...a].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5))+button('Vedi tutte',()=>drill(a),'plain'))}
-return (!db.rows.length?panel('Parti dai tuoi dati',tools(button('Ripristina JSON',()=>pick(true),'cta')+button('Importa CSV',()=>pick(false))+button('Apri demo',()=>{location.hash='demo';location.reload()}))):'')+cashHero(y)+(!db.hidden.includes('Scadenze')?nextBills():'')+homeSwitch()+figures(a,prev,!extraRange&&!homeAnnual&&m===today.slice(0,7)&&today<end(m),extraRange?'periodo':homeAnnual?'anno':'mese')+'<div class="overview">'+('<b class="'+tone(net(a))+'">Risparmio '+pct(net(a),income(a))+'</b>')+' · Ultima operazione '+it(a.map(x=>x.d).sort().at(-1)||'—')+'</div>'+(!extraRange&&!homeAnnual&&m===today.slice(0,7)?(db.pockets37?'<details><summary>Confronti e obiettivi</summary>'+summary28()+'</details>':summary28()):'')+(db.rows.length||db.gym20?homeCards35():'')+'<details class="fold more28"><summary>Grafici, movimenti e dettagli</summary>'+(!db.widgets.includes('Flussi')||db.hidden.includes('Flussi')?summary15():'')+db.widgets.filter(k=>!db.hidden.includes(k)).map(k=>k==='Flussi'?w[k]()+summary15():k==='Sintesi'?'<section><details class="fold"><summary>'+ (extraRange?'Dettagli periodo':homeAnnual?'Dettagli annuali':'Dettagli del mese')+'</summary>'+w[k]()+'</details></section>':w[k]()).join('')+'</details>'}
-function widgets(){modal('Home',db.widgets.map((k,i)=>line(k,db.hidden.includes(k)?'Nascosto':'Visibile', '',()=>{db.hidden=db.hidden.includes(k)?db.hidden.filter(t=>t!==k):[...db.hidden,k];save()})+(i?button('↑ Sposta in alto',()=>{db.widgets.splice(i,1);db.widgets.splice(i-1,0,k);save()},'plain'):'')).join('')+small('Tocca il nome per nascondere o mostrare.'))}
+return (!db.rows.length?panel('Parti dai tuoi dati',tools(button('Ripristina JSON',()=>pick(true),'cta')+button('Importa CSV',()=>pick(false))+button('Apri demo',()=>{location.hash='demo';location.reload()}))):'')+cashHero(y)+(db.layout45||!db.hidden.includes('Scadenze')?nextBills():'')+homeSwitch()+figures(a,prev,!extraRange&&!homeAnnual&&m===today.slice(0,7)&&today<end(m),extraRange?'periodo':homeAnnual?'anno':'mese')+'<div class="overview">'+('<b class="'+tone(net(a))+'">Risparmio '+pct(net(a),income(a))+'</b>')+' · Ultima operazione '+it(a.map(x=>x.d).sort().at(-1)||'—')+'</div>'+(!extraRange&&!homeAnnual&&m===today.slice(0,7)?(db.pockets37?'<details><summary>Confronti e obiettivi</summary>'+summary28()+'</details>':summary28()):'')+(db.rows.length||db.gym20?homeCards35():'')+'<details class="fold more28"><summary>Grafici, movimenti e dettagli</summary>'+(db.layout45?fresh().widgets.map(k=>'<div data-old45="'+k+'">'+w[k]()+(k==='Flussi'?summary15():'')+'</div>').join(''):(!db.widgets.includes('Flussi')||db.hidden.includes('Flussi')?summary15():'')+db.widgets.filter(k=>!db.hidden.includes(k)).map(k=>k==='Flussi'?w[k]()+summary15():k==='Sintesi'?'<section><details class="fold"><summary>'+ (extraRange?'Dettagli periodo':homeAnnual?'Dettagli annuali':'Dettagli del mese')+'</summary>'+w[k]()+'</details></section>':w[k]()).join(''))+'</details>'}
+const labels45={
+ bills:'Spese ricorrenti',period:'Entrate, uscite e saldo',extra:'Extra disponibili oggi',jars:'I miei salvadanai',budget:'Budget per categoria',tax:'Prossimo F24',forecast:'Previsioni annuali',goals:'Confronti e obiettivi',split:'Composizione delle spese',categories:'Dettaglio categorie',studio:'Incassi e rinnovi dello studio',overview:'Risparmio del periodo',Flussi:'Flussi e grafici',Sintesi:'Riepilogo del periodo',Segnali:'Segnali',Scadenze:'Scadenze',Recenti:'Movimenti recenti'
+}
+function prefs45(){
+ const all=Object.keys(labels45),p=db.layout45||{},keys=a=>Array.isArray(a)?a.filter(k=>all.includes(k)):[]
+ const order=p.order||[...all.filter(k=>!fresh().widgets.includes(k)),...db.widgets]
+ return {order:[...new Set([...keys(order),...all])],hidden:keys(p.hidden||db.hidden),closed:keys(p.closed||['categories','goals',...db.widgets,...(db.pockets37?['period']:[])])}
+}
+function widgets(){
+ const p=prefs45()
+ const icon=(path)=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+ const btn=(act,title,body,extra='')=>'<button type="button" data-do="'+act+'" aria-label="'+esc(title)+'" title="'+esc(title)+'" '+extra+'>'+body+'</button>'
+ const items=p.order.map((k,i)=>{
+   const name=labels45[k],hide=p.hidden.includes(k),closed=p.closed.includes(k)
+   return '<div class="sort45" data-id="'+k+'">'+btn('drag','Trascina '+name,icon('M5 7h14M5 12h14M5 17h14'))+
+     '<div><b>'+name+'</b>'+btn('fold',name+' · '+(closed?'Apri':'Chiudi')+' all’avvio',hide?'Nascosta':closed?'Chiusa all’avvio ▸':'Aperta all’avvio ▾',hide?'disabled':'')+'</div>'+
+     btn('up','Sposta su '+name,'↑',i?'':'disabled')+btn('down','Sposta giù '+name,'↓',i===p.order.length-1?'disabled':'')+
+     btn('eye',(hide?'Mostra ':'Nascondi ')+name,icon('M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0'+(hide?'M3 3L21 21':'')))+'</div>'
+ }).join('')
+ modal('Personalizza Home',small('Trascina le tre linee o usa le frecce. Tocca l’occhio per nascondere una scheda e la scritta sotto il nome per scegliere come si apre. Salvataggio automatico.')+
+ '<div id="order45">'+items+btn('reset','Ripristina ordine originale','Ripristina ordine originale')+'</div>'+small('Grafico, saldo e conti restano in alto. Alcune schede compaiono solo quando ci sono dati disponibili.')+tools(button('Fine',()=>$('box').close(),'cta')))
+ const root=$('order45'),box=$('box')
+ function commit(k,act){
+   const scroll=box.scrollTop
+   db.layout45=p
+   if(save('Home aggiornata')){
+     widgets()
+     box.scrollTop=scroll
+     const target=$('order45').querySelector('[data-id="'+k+'"]')
+     if(target){
+       target.querySelector('[data-do="'+act+'"]')?.focus({preventScroll:true})
+       target.scrollIntoView({block:'nearest'})
+     }
+   }
+ }
+ root.onclick=e=>{
+   const b=e.target.closest('button')
+   if(!b)return
+   const act=b.dataset.do,k=b.closest('[data-id]')?.dataset.id,i=p.order.indexOf(k)
+   if(act==='reset'){
+     if(!confirm('Ripristinare ordine, visibilità e apertura originali?'))return
+     delete db.layout45;db.widgets=fresh().widgets;db.hidden=db.hidden.filter(x=>!db.widgets.includes(x));categoriesOpen35=false
+     if(save('Home ripristinata'))widgets()
+     return
+   }
+   if(act==='drag'||i<0)return
+   if(act==='up'||act==='down'){
+     p.order.splice(i,1);p.order.splice(i+(act==='up'?-1:1),0,k)
+   }else{
+     const list=act==='eye'?p.hidden:p.closed
+     if(list.includes(k))list.splice(list.indexOf(k),1);else list.push(k)
+   }
+   commit(k,act)
+ }
+ let drag=null,frame
+ function move(){
+   if(!drag||!root.isConnected||!box.open)return
+   const {row,y}=drag,rect=box.getBoundingClientRect()
+   if(y<rect.top+48)box.scrollTop-=8
+   if(y>rect.bottom-48)box.scrollTop+=8
+   const next=[...root.querySelectorAll('.sort45')].find(el=>{const r=el.getBoundingClientRect();return el!==row&&y<r.top+r.height/2})
+   const before=next||root.lastElementChild
+   if(row.nextElementSibling!==before)root.insertBefore(row,before)
+   frame=requestAnimationFrame(move)
+ }
+ root.onpointerdown=e=>{
+   if(drag||!e.target.closest('[data-do=drag]')||e.button!==0)return
+   const row=e.target.closest('.sort45')
+   root.setPointerCapture(e.pointerId);row.classList.add('moving45')
+   drag={row,y:e.clientY,id:e.pointerId};move()
+ }
+ root.onpointermove=e=>{if(drag?.id===e.pointerId)drag.y=e.clientY}
+ root.onpointerup=root.onpointercancel=root.onlostpointercapture=e=>{
+   if(drag?.id!==e.pointerId)return
+   cancelAnimationFrame(frame)
+   const {row}=drag;drag=null;row.classList.remove('moving45')
+   if(e.type!=='pointerup'){if(box.open)widgets();return}
+   const order=[...root.querySelectorAll('.sort45')].map(el=>el.dataset.id)
+   if(order.join()!==p.order.join()){p.order=order;commit(row.dataset.id,'drag')}
+ }
+}
+function layout45(main,opened){
+ if(!db.layout45)return
+ const p=prefs45(),sheet=main.querySelector('.sheet31')
+ if(!sheet)return
+ const q=s=>main.querySelector(s),nodes={},container=()=>document.createElement('div')
+ const deck=container();deck.id='deck45';deck.dataset.prefs=JSON.stringify(db.layout45);sheet.after(deck)
+ nodes.bills=q('.shortcut42')
+ const period=container();period.className='period45 sheet31'
+ const fold=sheet.querySelector(':scope > details:not(.compare31)')
+ if(fold){fold.querySelector('summary')?.remove();period.append(...fold.children);fold.remove()}
+ else period.append(...sheet.querySelectorAll(':scope > .figures,:scope > .scope,:scope > .compare31,:scope > .open32'))
+ nodes.period=period
+ const plan=q('.plan39')
+ if(plan){
+   const cards=[...plan.children]
+   ;['extra','jars','budget','tax','forecast'].forEach((key,i)=>{const div=container();div.className='plan39';div.append(cards[i]);nodes[key]=div})
+   plan.remove()
+ }
+ const cards=q('#homeCards35')
+ if(cards){
+   const [split,detail,studio]=cards.children
+   nodes.split=split;nodes.studio=studio
+   const info=detail?.querySelector('details')
+   if(info){info.ontoggle=null;info.querySelector('summary')?.remove();detail.replaceChildren(...info.childNodes)}
+   nodes.categories=detail;cards.remove()
+ }
+ nodes.overview=q(':scope > .overview')
+ const goals=q(':scope > details:not(.more28)')
+ if(goals&&goals.querySelector('.goal28')){goals.querySelector('summary').remove();const d=container();d.append(...goals.children);nodes.goals=d;goals.remove()}
+ else if(q(':scope > .goal28')){const d=container();d.append(...main.querySelectorAll(':scope > .today28,:scope > .goal28'));nodes.goals=d}
+ for(const node of main.querySelectorAll('[data-old45]'))nodes[node.dataset.old45]=node
+ const bills=q(':scope > .bills')
+ if(bills)nodes.Scadenze?.prepend(bills)
+ q('.more28')?.remove()
+ for(const key of p.order){
+   const node=nodes[key]
+   if(!node)continue
+   node.remove()
+   if(p.hidden.includes(key)||!node.textContent.trim())continue
+   const wrap=document.createElement('details'),head=document.createElement('summary')
+   wrap.dataset.card=key;wrap.open=opened.get(key)??!p.closed.includes(key)
+   const h=node.querySelector(':scope > h2,:scope > section > h2')
+   head.textContent=h?.textContent||labels45[key];h?.remove()
+   wrap.append(head,node);deck.append(wrap)
+ }
+}
+
 function movements(){
 let a=[...db.rows,...filter.virtual||[]].filter(x=>(!filter.ids||filter.ids.includes(x.id))&&(!filter.l||x.d>=filter.l)&&(!filter.h||x.d<=filter.h)&&(!filter.q||x.q)&&(!filter.a||[x.a,x.z].includes(filter.a))&&(!filter.c||x.c===filter.c)&&(!filter.t||x.t===filter.t)&&(!filter.s||[x.c,x.n,x.desc,x.tag,x.kind,x.need,x.v/100,x.o?.Categoria].join(' ').toLowerCase().includes(filter.s.toLowerCase()))).sort((a,b)=>b.d.localeCompare(a.d))
 let b=a.filter(x=>x.d<=today)
@@ -998,7 +1150,7 @@ if(a&&!confirm('Applicare la modifica anche allo storico in caso di rinomina?'))
 if(b&&!db.cats.includes(b))db.cats.push(b)
 if(a&&a!==b){if(b)for(let x of [...db.rows,...db.plans,...db.rules])if(x.c===a)x.c=b;db.fav=db.fav.filter(c=>c!==a);db.cats=db.cats.filter(c=>c!==a)}save()})}
 function dataPage(){
-return sync21.panel()+panel('Archivio locale',small('Dati nel browser, non cifrati. Salva un JSON prima di cambiare dispositivo o cancellare la cronologia.')+tools(button('Backup con password',encrypted)+button('Backup JSON',()=>download('Juri-'+today+'.json',JSON.stringify(db)),'cta')+button('Ripristina JSON',()=>pick(true))+button('Importa Fast Budget',()=>pick(false))+button('Esporta CSV',()=>csv(db.rows))+button('Categorie',categories)+button('Cambia tema',()=>{db.dark=!db.dark;save()})+button(location.hash==='#demo'?'Esci dalla demo':'Apri demo',()=>{location.hash=location.hash?'':'demo';location.reload()}))+line('Movimenti effettivi',actual().length)+line('Regole locali',db.rules.length)+db.rules.map(x=>line(x.k+' · '+x.n,x.c,'Tocca per rimuovere la regola',()=>remove(db.rules,x))).join(''))+panel('Lotti importati',[...new Set(db.rows.map(x=>x.batch).filter(Boolean))].map(k=>{let a=db.rows.filter(x=>x.batch===k);return line(a.length+' righe',fmt(net(a)),'Tocca per annullare il lotto',()=>{if(confirm('Rimuovere il lotto incluse le modifiche successive?')){db.rows=db.rows.filter(x=>x.batch!==k);save()}})}).join(''))+panel('Gestione dati',button('Cancella archivio',async()=>{if(prompt('Scrivi CANCELLA per eliminare i dati di questo archivio')==='CANCELLA'){try{await sync21.erase()}catch(e){alert(e.message);return}localStorage.removeItem(key);location.reload()}}))}
+return tools(button('Personalizza Home',widgets,'cta'))+sync21.panel()+panel('Archivio locale',small('Dati nel browser, non cifrati. Salva un JSON prima di cambiare dispositivo o cancellare la cronologia.')+tools(button('Backup con password',encrypted)+button('Backup JSON',()=>download('Juri-'+today+'.json',JSON.stringify(db)),'cta')+button('Ripristina JSON',()=>pick(true))+button('Importa Fast Budget',()=>pick(false))+button('Esporta CSV',()=>csv(db.rows))+button('Categorie',categories)+button('Cambia tema',()=>{db.dark=!db.dark;save()})+button(location.hash==='#demo'?'Esci dalla demo':'Apri demo',()=>{location.hash=location.hash?'':'demo';location.reload()}))+line('Movimenti effettivi',actual().length)+line('Regole locali',db.rules.length)+db.rules.map(x=>line(x.k+' · '+x.n,x.c,'Tocca per rimuovere la regola',()=>remove(db.rules,x))).join(''))+panel('Lotti importati',[...new Set(db.rows.map(x=>x.batch).filter(Boolean))].map(k=>{let a=db.rows.filter(x=>x.batch===k);return line(a.length+' righe',fmt(net(a)),'Tocca per annullare il lotto',()=>{if(confirm('Rimuovere il lotto incluse le modifiche successive?')){db.rows=db.rows.filter(x=>x.batch!==k);save()}})}).join(''))+panel('Gestione dati',button('Cancella archivio',async()=>{if(prompt('Scrivi CANCELLA per eliminare i dati di questo archivio')==='CANCELLA'){try{await sync21.erase()}catch(e){alert(e.message);return}localStorage.removeItem(key);location.reload()}}))}
 async function encrypted(){
 let password=prompt('Password di almeno 10 caratteri. Non è recuperabile.')
 if(!password||password.length<10)return
@@ -1096,6 +1248,10 @@ function offerBatch43(){
 }
 addEventListener('hashchange',readBatch43)
 function render(){
+ const oldDeck=$('deck45'),opened45=new Map()
+ if(page===0&&oldDeck&&oldDeck.dataset.prefs===JSON.stringify(db.layout45)){
+   for(const node of oldDeck.children)opened45.set(node.dataset.card,node.open)
+ }
 if(batch43)queueMicrotask(offerBatch43)
 queueMicrotask(sync21.paint)
 trackView()
@@ -1129,6 +1285,7 @@ if(page===0){
  for(const el of main.querySelectorAll(':scope > .overview,:scope > .subnav'))more.before(el)
  if(extraRange||homeAnnual||m!==today.slice(0,7))more.open=true
  }
+ layout45(main,opened45)
 }
 if(page===5)planning28()
 if(page===4||page===5)for(const h of $('view').querySelectorAll('section>h2')){
