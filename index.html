@@ -351,7 +351,7 @@ function suggestions(){
  for(const rows of groups.values()){
  rows.sort((a,b)=>a.d.localeCompare(b.d))
  let x=rows.at(-1),prev=rows.at(-2)
- if(!prev||db.plans.some(p=>recurringExpense(p)&&p.c===x.c&&p.a===x.a&&(p.n||'').trim().toLowerCase()===(x.n||'').trim().toLowerCase()))continue
+ if(!prev||db.plans.some(p=>p.t==='Uscita'&&p.a===x.a&&p.c===x.c&&p.d>=today&&(p.v===x.v||(p.n||'').trim().toLowerCase()===(x.n||'').trim().toLowerCase()))||db.plans.some(p=>recurringExpense(p)&&p.c===x.c&&p.a===x.a&&(p.n||'').trim().toLowerCase()===(x.n||'').trim().toLowerCase()))continue
  const tail=rows.slice(-6),gaps=tail.slice(1).map((r,i)=>dayNum(r.d)-dayNum(tail[i].d))
  const matches=Object.keys(intervals).map(k=>{
  const tolerance=({Settimanale:1,Mensile:6,Bimestrale:10,Trimestrale:12,Semestrale:16,Annuale:25})[k]
@@ -994,7 +994,60 @@ function backArrow(){
  return visualButton(title,'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4 M11 5L4 12L11 19"/></svg>',goBack,'goBack')
 }
 
+// The fragment only opens a review. All records must match local history.
+let batch43=null
+function readBatch43(){
+ const hash=location.hash
+ if(!hash.startsWith('#ricorrenti='))return
+ const items=hash.slice(12).split(',')
+ if(items.length>20||!items.every(x=>/^[a-zA-Z0-9]{1,32}~\d{1,8}~\d{8}!?$/.test(x)))return
+ batch43=items
+ history.replaceState(null,'',location.pathname+location.search)
+ offerBatch43()
+}
+function offerBatch43(){
+ if(!batch43||!db.rows.length||db.demo||hidden23()||$('box').open)return
+ const items=batch43,version=raw,plans=[],payments=[],consumed=new Set()
+ batch43=null
+ const content=items.map(item=>{
+   const [key,amt,date]=item.replace('!','').split('~'),d=date.slice(0,4)+'-'+date.slice(4,6)+'-'+date.slice(6)
+   const matches=x=>x.t==='Uscita'&&x.c.split(' / ').at(-1).trim().toLowerCase()===key.toLowerCase()
+   const rows=db.rows.filter(matches).sort((a,b)=>b.d.localeCompare(a.d))
+   const x=rows.find(y=>y.d<d)
+   if(!x||!Number(amt)||x.v!==-Number(amt)||!Number.isFinite(Date.parse(d))||iso(new Date(d+'T12:00'))!==d||consumed.has(x.c))
+     return line(key,'Da verificare','Storico non compatibile. Nessuna modifica.')
+   consumed.add(x.c)
+   const existing=db.plans.filter(matches)
+   const already=rows.some(y=>y.d.slice(0,7)===d.slice(0,7)||Math.abs(dayNum(y.d)-dayNum(d))<=5)
+   const pay=item.endsWith('!')&&d<=today&&!already
+   const active=existing.find(y=>y.d===d&&y.a===x.a&&y.v===x.v&&y.repeat==='Mensile')
+   if(existing.length&&(!active||!pay||existing.length>1))return line(key,'Già in calendario','Scadenze esistenti invariate')
+   const plan=active||{...template(x),d,anchor:+d.slice(-2)}
+   if(pay){
+     if(db.rows.some(y=>y.t==='Uscita'&&y.a===x.a&&y.v===x.v&&Math.abs(dayNum(y.d)-dayNum(d))<=2))
+       return line(key,'Da verificare','Possibile doppione. Nessuna modifica.')
+     payments.push({...plan,id:uid(),repeat:'Effettivo',linkedPlan:plan.id})
+   }
+   let next=plan
+   while((next===plan&&pay)||rows.some(y=>y.d.slice(0,7)===next.d.slice(0,7)||Math.abs(dayNum(y.d)-dayNum(next.d))<=5))next=following(next)
+   plans.push({next,active})
+   return line(key,fmt(x.v),x.a+' · '+(pay?'Registra il pagamento del '+it(d)+'. ':already?'Pagamento già presente. ':'')+'Mensile dal '+it(next.d))
+ }).join('')
+ modal('Ricorrenze da confermare',content+(payments.length?line('Da registrare ora',fmt(sum(payments,x=>x.v))):'')+
+ small('Le scadenze future richiedono conferma. Le altre spese programmate restano invariate.')+
+ tools(button('Vai alle spese ricorrenti',recurringDialog)),plans.length?()=>{
+   if(version!==raw||localStorage.getItem(key)!==version)throw Error('Archivio aggiornato. Riapri il link per verificare le scadenze.')
+   for(const {active,next} of plans){
+     if(active)db.plans.splice(db.plans.indexOf(active),1,next)
+     else db.plans.push(next)
+   }
+   db.rows.push(...payments)
+   if(save('Ricorrenze aggiornate'))recurringDialog()
+ }:null,payments.length?'Attiva e registra il pagamento':'Attiva ricorrenze')
+}
+addEventListener('hashchange',readBatch43)
 function render(){
+if(batch43)queueMicrotask(offerBatch43)
 queueMicrotask(sync21.paint)
 trackView()
 actions=[];document.body.classList.toggle('dark',!!db.dark);document.body.classList.toggle('home31',page===0&&!hidden23())
@@ -1070,6 +1123,7 @@ for(const h of $('view').querySelectorAll('section > h2:not(.head29)')){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(new Date())!==today&&!$('box').open)location.reload()})
 if(!raw&&location.hash==='#demo')demo();else{if(db.rows.length&&!period(m).length)m=db.rows.map(x=>x.d).sort().at(-1).slice(0,7);render()}
+readBatch43()
 sync21.init()
 if(location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')
 </script></html>
