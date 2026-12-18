@@ -242,7 +242,9 @@ const sync21=(()=>{
    if(!conn)conflict=null
    if(!manual&&conflict)paint()
    if(manual)alert(message)
-  }finally{running=false;paint();if(show&&conn&&manual&&!$('box').open)compare()}
+  }finally{running=false;paint()
+   if(!conflict&&conn&&state==='Sincronizzato')queueMicrotask(checkDue44)
+   if(show&&conn&&manual&&!$('box').open)compare()}
  }
  function modified(){
   if(conflict&&raw!==conflict.local)conflict=null

@@ -219,7 +219,7 @@ main>[hidden],main>.tools>[hidden]{display:none!important}
 @media(min-width:1000px){#homeCards35{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#homeCards35>section:nth-child(2){grid-column:2;grid-row:1/3}}
 </style>
 <aside id=nav></aside><main id=view></main><dialog id=box></dialog><div role=status id=msg></div><input hidden type=file id=file>
-<script src="./piano18.js?v=38"></script><script src="./equilibrio26.js"></script><script src="./schede29.js"></script><script src="./oggi28.js?v=42"></script><script src="./strumenti23.js"></script><script src="./sync21.js"></script><script src="./studio20.js"></script><script src="./piano19.js"></script><script>
+<script src="./piano18.js?v=38"></script><script src="./equilibrio26.js"></script><script src="./schede29.js"></script><script src="./oggi28.js?v=42"></script><script src="./strumenti23.js"></script><script src="./sync21.js?v=44"></script><script src="./studio20.js"></script><script src="./piano19.js"></script><script>
 'use strict'
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pad=x=>String(x).padStart(2,'0'),iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),today=iso(new Date()),shift=(m,i)=>iso(new Date(+m.slice(0,4),+m.slice(5,7)-1+i,1)).slice(0,7),end=m=>iso(new Date(+m.slice(0,4),+m.slice(5,7),0)),it=d=>d.split('-').reverse().join('/'),fmt=v=>Number.isFinite(v)?((v||0)/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'}):'—',pct=(x,y)=>y?(100*x/y).toFixed(1).replace('.',',')+'%':'—',sum=(a,f=x=>x)=>a.reduce((s,x)=>s+f(x),0),uid=()=>crypto.randomUUID(),months='Gen Feb Mar Apr Mag Giu Lug Ago Set Ott Nov Dic'.split(' ')
 const pro='Incassi professionali',gift='Regali ricevuti',tax='Tasse e F24',work='Studio',home='Casa e immobili',fun='Intrattenimento',food='Alimentazione',care='Cura personale',other='Da verificare',cats=[pro,gift,'Altre entrate','Rendimenti',tax,other]
@@ -230,7 +230,51 @@ const root=c=>{let k=c.split(' / ')[0];return k!=='Casa'&&k!=='Immobile incerto'
 function fresh(){return {version:1,rows:[],accounts:['Conto','Contanti'].map(n=>({n,b:null,k:'Liquido'})),cats:[...cats],rules:[],fav:[food+' / Supermercato',food+' / Ristoranti','Automobile / Carburante',pro],bud:[],goals:[],assets:[],plans:[],history:[],scenes:[],years:{},rate:0,gross:0,percent:25.5,widgets:['Flussi','Sintesi','Segnali','Scadenze','Recenti'],hidden:[]}}
 let key='juri.finance.v1'+location.pathname.replace(/index[.]html$/,'')+(location.hash==='#demo'?'.demo':''),raw=localStorage.getItem(key),db=raw?JSON.parse(raw):fresh(),undo=null,page=0,m=today.slice(0,7),from='',to='',filter={},limit=50,actions=[],timer,selected=new Set(),annual=false
 function note(t){$('msg').innerHTML=esc(t)+(undo?' <button onclick="revert()">Annulla</button>':'');clearTimeout(timer);timer=setTimeout(()=>$('msg').innerHTML='',6500)}
-function save(t='Salvato'){try{if(db.pockets37&&!/ripristinat/i.test(t))pockets37.reconcile(db,raw?JSON.parse(raw):null,today,liquid());validate(db);if(localStorage.getItem(key)!==raw)throw Error('Modifica in un’altra scheda. Ricarica prima di continuare.');let next=JSON.stringify(db);sync21.localCopy();localStorage.setItem(key,next);undo=raw||JSON.stringify(fresh());raw=next}catch(e){db=raw?JSON.parse(raw):fresh();alert('Salvataggio fallito. '+e.message);return false}$('box').close();render();sync21.modified();note(t);return true}
+// Replaying the same archive on two devices produces identical occurrence IDs.
+function postDue44(b,day){
+ const remaining=[],added=[],used=new Set(),ids=new Set(b.rows.map(x=>x.id))
+ const linked=new Set(b.rows.map(x=>x.linkedPlan).filter(Boolean))
+ const norm=x=>(x.n||'').trim().toLowerCase()
+ let processed=0
+ for(const [index,plan] of b.plans.entries()){
+   if(plan.t!=='Uscita'||plan.manual44||plan.d>day){remaining.push(plan);continue}
+   const root=plan.root44||plan.id||('legacy-'+index+'-'+plan.d)
+   let x={...plan,anchor:plan.anchor||+plan.d.slice(-2)}
+   while(x&&x.d<=day){
+     if(++processed>10000||!Number.isFinite(Date.parse(x.d))||!Number.isSafeInteger(x.v)||x.v>=0)throw Error('Controlla le scadenze programmate.')
+     const occurrence=x.id||root,id='auto44-'+root+'-'+x.d
+     if(!ids.has(id)&&!linked.has(occurrence)){
+       const existing=b.rows.find(r=>!used.has(r.id)&&!r.linkedPlan&&r.t==='Uscita'&&r.a===x.a&&r.v===x.v&&r.c===x.c&&r.d===x.d&&(!norm(x)||!norm(r)||norm(x)===norm(r)))
+       if(existing)used.add(existing.id)
+       else{
+         added.push({...x,id,linkedPlan:occurrence,repeat:'Effettivo',auto44:true,q:false})
+         ids.add(id)
+       }
+     }
+     if(!repeats(x)){x=null;break}
+     const next=advance(x)
+     if(next<=x.d)throw Error('Intervallo della ricorrenza non valido.')
+     x={...x,id:'plan44-'+root+'-'+next,root44:root,d:next}
+   }
+   if(x)remaining.push(x)
+ }
+ if(processed){
+   b.plans=remaining
+   b.rows.push(...added.sort((a,b)=>a.d.localeCompare(b.d)))
+ }
+ return {processed,count:added.length}
+}
+function checkDue44(){
+ if(document.hidden||$('box').open||db.demo||localStorage.getItem(key)!==raw)return
+ if(today!==iso(new Date())){location.reload();return}
+ if(db.plans.some(x=>x.t==='Uscita'&&!x.manual44&&x.d<=today))save('Scadenze aggiornate')
+}
+function save(t='Salvato'){try{
+if(!/ripristinat/i.test(t)&&!db.demo){
+ const posted=postDue44(db,today)
+ if(posted.count)t+=' · Uscite automatiche: '+posted.count
+}
+if(db.pockets37&&!/ripristinat/i.test(t))pockets37.reconcile(db,raw?JSON.parse(raw):null,today,liquid());validate(db);if(localStorage.getItem(key)!==raw)throw Error('Modifica in un’altra scheda. Ricarica prima di continuare.');let next=JSON.stringify(db);sync21.localCopy();localStorage.setItem(key,next);undo=raw||JSON.stringify(fresh());raw=next}catch(e){db=raw?JSON.parse(raw):fresh();alert('Salvataggio fallito. '+e.message);return false}$('box').close();render();sync21.modified();note(t);return true}
 function revert(){if(undo){db=JSON.parse(undo);save('Ripristinato');undo=null;note('Ripristinato')}}
 function cents(s){let v=String(s).trim().replace(/[€\s]/g,'');if(v.includes(',')&&v.includes('.'))v=v.lastIndexOf(',')>v.lastIndexOf('.')?v.replaceAll('.',''):v.replaceAll(',','');v=v.replace(',','.');if(!/^-?\d+(\.\d{1,2}0*)?$/.test(v)||Math.abs(+v)>1e10)throw Error('Importo non valido');return Math.round(+v*100)}
 const button=(s,f,c='')=>'<button type=button class="'+c+'" onclick="actions['+(actions.push(f)-1)+']()">'+esc(s)+'</button>',tools=s=>'<div class=tools>'+s+'</div>',panel=(t,s)=>'<section><h2>'+esc(t)+'</h2>'+s+'</section>',small=s=>'<small>'+esc(s)+'</small>',grid=s=>'<div class=grid>'+s+'</div>',metric=(t,v,d='',c='')=>'<section>'+small(t)+'<div class="metric '+c+'">'+esc(v)+'</div>'+small(d)+'</section>',line=(t,v,d='',f)=>'<div class=row><div>'+(f?button(t,f,'plain'):esc(t))+small(d)+'</div><b>'+esc(v)+'</b></div>',bar=(v,b)=>'<progress max="100" value="'+Math.max(0,Math.min(100,v/b*100||0))+'"></progress>',input=(id,t,v='',type='text',extra='')=>'<label>'+esc(t)+'<input id="'+id+'" type="'+type+'" value="'+esc(v)+'" '+extra+'></label>',money=(id,t,v)=>input(id,t,v==null?'':v/100,'text','inputmode=decimal'),sel=(id,t,a,v)=>'<label>'+esc(t)+'<select id="'+id+'">'+a.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>',val=id=>$(id).value.trim(),eur=id=>cents(val(id)||0),hours=v=>db.rate?(v/db.rate).toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1})+' h':'—'
@@ -296,7 +340,7 @@ function csv(a){let rows=[['Data','Tipo','Euro','Conto','Destinazione','Categori
 function remove(a,x){if(confirm('Eliminare questa voce?')){a.splice(a.indexOf(x),1);save('Eliminato')}}
 function edit(x={},copy=false,plan=false){
 let existing=db.rows.includes(x)&&!copy,planned=db.plans.includes(x),accounts=db.accounts.map(a=>a.n),cs=[...new Set([...db.fav,...db.cats,x.c].filter(Boolean))]
-modal(existing?'Modifica movimento':plan?'Programma':'Nuovo movimento',grid(money('amt','Importo €',Math.abs(x.v)||null)+sel('type','Tipo',['Uscita','Entrata','Giroconto','Rimborso','Rettifica'],x.t))+sel('cat','Categoria',cs,x.c||cs.find(k=>![pro,gift,'Altre entrate','Rendimenti'].includes(k)))+tools(db.fav.slice(0,4).map(c=>button(c.split(' / ').at(-1),()=>{$('cat').value=c;$('type').value=revenue32(c)?'Entrata':'Uscita';$('dest').hidden=true})).join(''))+grid(sel('acc','Conto',accounts,x.a||db.last)+input('date','Data',copy?today:x.d||today,'date','required'))+'<div id=dest>'+sel('target','Verso',accounts,x.z||accounts[1])+'</div>'+pockets37.options(x,copy)+input('notes','Note',x.n)+sel('repeat','Registrazione',(existing||planned&&!plan?['Effettivo']:plan?['Previsto',...Object.keys(intervals)]:['Effettivo','Previsto',...Object.keys(intervals)]),plan?x.repeat||'Previsto':'Effettivo')+'<div id=repeatHint></div><details><summary>Dettagli, tag e ripartizione</summary>'+input('desc','Descrizione',x.desc)+input('tag','Tag',x.tag)+sel('kind','Frequenza',['Variabile','Fissa','Straordinaria'],x.kind)+sel('need','Necessità',['Non definita','Essenziale','Discrezionale'],x.need)+money('part','Quota da assegnare a una seconda categoria')+sel('second','Seconda categoria',cs.filter(k=>!revenue32(k)))+small('Rettifica con segno. Per investire usa Giroconto verso un conto Investimento.')+'</details>'+(x.o?'<details><summary>Dati originali importati</summary>'+small(JSON.stringify(x.o))+'</details>'+'<label><input id=learn type=checkbox> Applica anche a righe con categoria, nota e segno uguali</label>':'')+tools((existing?button('Duplica',()=>edit(x,true))+(x.t==='Uscita'?button('Ripeti questa spesa',()=>edit(template(x),false,true)):''):'')+(existing||planned?button('Elimina',()=>remove(planned?db.plans:db.rows,x)):'')+button('★ Preferita',()=>{db.fav=[...new Set([val('cat'),...db.fav])].slice(0,6);$('box').querySelector('h2').textContent='Preferita al salvataggio'})),()=>{
+modal(existing?'Modifica movimento':plan?'Programma':'Nuovo movimento',grid(money('amt','Importo €',Math.abs(x.v)||null)+sel('type','Tipo',['Uscita','Entrata','Giroconto','Rimborso','Rettifica'],x.t))+sel('cat','Categoria',cs,x.c||cs.find(k=>![pro,gift,'Altre entrate','Rendimenti'].includes(k)))+tools(db.fav.slice(0,4).map(c=>button(c.split(' / ').at(-1),()=>{$('cat').value=c;$('type').value=revenue32(c)?'Entrata':'Uscita';$('dest').hidden=true})).join(''))+grid(sel('acc','Conto',accounts,x.a||db.last)+input('date','Data',copy?today:x.d||today,'date','required'))+'<div id=dest>'+sel('target','Verso',accounts,x.z||accounts[1])+'</div>'+pockets37.options(x,copy)+input('notes','Note',x.n)+sel('repeat','Registrazione',(existing||planned&&!plan?['Effettivo']:plan?['Previsto',...Object.keys(intervals)]:['Effettivo','Previsto',...Object.keys(intervals)]),plan?x.repeat||'Previsto':'Effettivo')+'<div id=repeatHint></div><label id=mode44 hidden><input type=checkbox id=manual44 '+(x.manual44?'checked':'')+'> Richiedi conferma prima di registrare questa uscita</label><details><summary>Dettagli, tag e ripartizione</summary>'+input('desc','Descrizione',x.desc)+input('tag','Tag',x.tag)+sel('kind','Frequenza',['Variabile','Fissa','Straordinaria'],x.kind)+sel('need','Necessità',['Non definita','Essenziale','Discrezionale'],x.need)+money('part','Quota da assegnare a una seconda categoria')+sel('second','Seconda categoria',cs.filter(k=>!revenue32(k)))+small('Rettifica con segno. Per investire usa Giroconto verso un conto Investimento.')+'</details>'+(x.o?'<details><summary>Dati originali importati</summary>'+small(JSON.stringify(x.o))+'</details>'+'<label><input id=learn type=checkbox> Applica anche a righe con categoria, nota e segno uguali</label>':'')+tools((existing?button('Duplica',()=>edit(x,true))+(x.t==='Uscita'?button('Ripeti questa spesa',()=>edit(template(x),false,true)):''):'')+(existing||planned?button('Elimina',()=>remove(planned?db.plans:db.rows,x)):'')+button('★ Preferita',()=>{db.fav=[...new Set([val('cat'),...db.fav])].slice(0,6);$('box').querySelector('h2').textContent='Preferita al salvataggio'})),()=>{
 let t=val('type'),v=eur('amt'),a=val('acc'),z=t==='Giroconto'?val('target'):'',d=val('date'),c=val('cat'),repeat=val('repeat'),p=eur('part')
 if(!v||v<0&&t!=='Rettifica'||z===a||t==='Giroconto'&&!z||repeat==='Effettivo'&&d>today||p&&(p<0||p>=v||t!=='Uscita'||repeat!=='Effettivo'))throw Error('Controlla importo, data, quota e conti. Per il futuro usa Previsto.')
 if(['Uscita','Giroconto'].includes(t))v=-v
@@ -307,6 +351,7 @@ let y={...(existing||planned?x:{}),id:existing||planned?x.id:uid(),v,t,a,z,d,c:z
 if(db.pockets37){const j=pockets37.names.indexOf(val('jar37'));if(j>=0)y.jar37=j;else delete y.jar37;if(t==='Entrata'&&c===pro&&$('asd37')&&val('asd37'))y.asd37=val('asd37');else delete y.asd37}
 if(repeat==='Effettivo'&&!existing&&db.rows.some(r=>r.v===v&&r.a===a&&(r.d===d||planned&&r.c===c&&Math.abs(dayNum(r.d)-dayNum(d))<=5))&&!confirm('Potrebbe esserci già un movimento dello stesso importo sul conto. Registrarlo comunque?'))return
 if(repeat!=='Effettivo'){
+ y.manual44=t==='Uscita'&&$('manual44').checked
  y.anchor=planned&&d===x.d&&x.anchor?x.anchor:+d.slice(-2)
  if(db.plans.some(r=>r!==x&&r.a===a&&r.t===t&&r.c===c&&r.d===d&&r.v===v))throw Error('Esiste già una scadenza uguale per questo conto.')
  }else if(planned)y.linkedPlan=x.id
@@ -320,9 +365,13 @@ db.last=a;if(t==='Uscita')db.fav=[...new Set([c,...db.fav])].slice(0,6);if(page=
 },plan?'Programma':'Salva')
 $('repeat').onchange=()=>{
  const recurring=Object.hasOwn(intervals,val('repeat'))
- $('repeatHint').innerHTML=small(recurring?'La data indica la prossima scadenza. Conferma ogni pagamento dalla Home.':planned&&!plan?'Modifichi solo questa operazione. La prossima scadenza mantiene importo e giorno originali.':'')
+ const scheduled=val('type')==='Uscita'&&val('repeat')!=='Effettivo'
+ $('mode44').hidden=!scheduled
+ $('repeatHint').innerHTML=small(scheduled?($('manual44').checked?'Conferma dalla Home alla scadenza.':'Registrazione automatica alla data prevista.'):recurring?'La data indica la prossima scadenza.':planned&&!plan?'Modifichi solo questa operazione. La prossima scadenza mantiene importo e giorno originali.':'')
  $('box').querySelector('form .cta').textContent=val('repeat')==='Effettivo'?'Salva':'Programma'
  }
+ $('manual44').onchange=$('repeat').onchange
+ $('type').addEventListener('change',$('repeat').onchange)
  $('repeat').onchange()
  $('amt').focus();$('type').onchange=()=>{$('dest').hidden=val('type')!=='Giroconto';if(val('type')==='Entrata')$('cat').value=pro;else if(revenue32(val('cat')))$('cat').value=food+' / Supermercato'};$('dest').hidden=x.t!=='Giroconto'
 $('notes').onchange=()=>{let r=db.rows.find(r=>r.n&&r.n.toLowerCase()===val('notes').toLowerCase()&&r.t===val('type'));if(r&&!existing)$('cat').value=r.c}
@@ -405,7 +454,7 @@ function schedule42(b){
  return totals42(b)+small('Ricorrenze e uscite singole programmate, da oggi a fine mese e nel mese successivo. Scadute indicate a parte.')+funds+
  b.dates.map(({d,x},i)=>{
    const first=d===x.d
-   const row=stamp(x.c)+'<span>'+esc(x.n||x.c)+small(x.a+' · '+(repeats(x)?x.repeat:'Singola'))+'</span><span><b class="neg">'+fmt(x.v)+'</b>'+small((d<today?'Scaduta · ':d===today?'Oggi · ':'')+it(d))+'</span>'
+   const row=stamp(x.c)+'<span>'+esc(x.n||x.c)+small(x.a+' · '+(repeats(x)?x.repeat:'Singola')+(x.manual44?' · Manuale':' · Auto'))+'</span><span><b class="neg">'+fmt(x.v)+'</b>'+small((d<today?'Scaduta · ':d===today?'Oggi · ':'')+it(d))+'</span>'
    return (i===0||!b.dates[i-1].d.startsWith(d.slice(0,7))?'<h3>'+esc(monthName(d.slice(0,7)))+'</h3>':'')+
     '<details class="bill42"><summary>'+row+'</summary>'+
     (first?upcoming([x]):small('Proiezione della stessa serie. Prima verifica la scadenza del '+it(x.d)+'.'))+'</details>'
@@ -416,7 +465,7 @@ function recurring(){
  const annual=sum(plans,x=>-x.v*(intervals[x.repeat]?12/intervals[x.repeat]:52))
  let offers=suggestions()
  return panel('Spese ricorrenti',tools(button('＋ Nuova ricorrenza',()=>edit({t:'Uscita',repeat:'Mensile',kind:'Fissa'},false,true),'cta'))+
- small('Alla scadenza conferma il pagamento. Puoi cambiare la cifra della singola bolletta. Le previsioni non modificano il saldo.')+
+ small('Le uscite programmate vengono registrate alla scadenza o alla riapertura. Puoi correggerle in Movimenti. Nessun addebito bancario viene eseguito.')+
  line('Media delle sole ricorrenze',fmt(annual/12)+'/mese',fmt(annual)+'/anno · '+hours(annual/12)+'/mese · proiezione su 12 mesi')+
  (db.plans.some(x=>x.t==='Uscita')?schedule42(bills42(db.plans.filter(x=>x.t==='Uscita'))):small('Nessuna spesa ricorrente attiva.'))+
  (offers.length?'<h3>Dal tuo storico</h3>'+small('Controlla la prossima data e conferma solo i servizi ancora attivi.')+offers.map(({x,next,detail})=>line(x.n||x.c,fmt(-x.v),x.a+' · '+next.repeat+' · prossima '+it(next.d)+' · '+detail)+button('Programma '+(x.n||x.c.split(' / ').at(-1)),()=>edit(next,false,true),'plain')).join(''):'')+
@@ -457,7 +506,7 @@ return '<button title="'+(missing?'Saldo non disponibile':title)+'" aria-label="
 function breakdown(a,fn=group,f=cost){
 let b=buckets(a,fn,f),total=sum(b,x=>x[1]),cum=0
 return b.map(([k,v])=>{cum+=v;let sub=a.filter(x=>fn(x.c)===k&&f(x));return line(k,fmt(v),pct(v,total)+' · '+sub.length+' operazioni · '+hours(v)+' · cumulato '+pct(cum,total),()=>drill(sub))+bar(v,total)}).join('')||small('Nessun movimento')}
-function list(a,check=false){return [...a].sort((a,b)=>b.d.localeCompare(a.d)).map((x,i,rows)=>(!i||rows[i-1].d!==x.d?'<div class="date30">'+(x.d===today?'Oggi · ':x.d===addDays(today,-1)?'Ieri · ':'')+it(x.d)+'</div>':'')+'<div class="row tx30">'+(check&&!x.virtual?'<input type=checkbox aria-label="Seleziona" '+(selected.has(x.id)?'checked':'')+' onchange="actions['+(actions.push(()=>selected.has(x.id)?selected.delete(x.id):selected.add(x.id))-1)+']()">':'') +stamp(x.c)+'<div>'+(x.virtual?esc(x.c):button(x.n||x.desc||x.c,()=>edit(x),'plain'))+small(x.a+(x.z?' → '+x.z:'')+(x.n||x.desc?' · '+x.c:'')+(x.q?' · ⚑ Verifica':''))+'</div><div class="'+(['Giroconto','Rettifica'].includes(x.t)?'neutral':tone(x.v))+'"><b>'+fmt(x.v)+'</b>'+small(db.showHours&&cost(x)?hours(cost(x)):x.t)+'</div></div>').join('')||small('Nessun movimento')}
+function list(a,check=false){return [...a].sort((a,b)=>b.d.localeCompare(a.d)).map((x,i,rows)=>(!i||rows[i-1].d!==x.d?'<div class="date30">'+(x.d===today?'Oggi · ':x.d===addDays(today,-1)?'Ieri · ':'')+it(x.d)+'</div>':'')+'<div class="row tx30">'+(check&&!x.virtual?'<input type=checkbox aria-label="Seleziona" '+(selected.has(x.id)?'checked':'')+' onchange="actions['+(actions.push(()=>selected.has(x.id)?selected.delete(x.id):selected.add(x.id))-1)+']()">':'') +stamp(x.c)+'<div>'+(x.virtual?esc(x.c):button(x.n||x.desc||x.c,()=>edit(x),'plain'))+small((x.auto44?'Automatica · ':'')+x.a+(x.z?' → '+x.z:'')+(x.n||x.desc?' · '+x.c:'')+(x.q?' · ⚑ Verifica':''))+'</div><div class="'+(['Giroconto','Rettifica'].includes(x.t)?'neutral':tone(x.v))+'"><b>'+fmt(x.v)+'</b>'+small(db.showHours&&cost(x)?hours(cost(x)):x.t)+'</div></div>').join('')||small('Nessun movimento')}
 function mean(p,n,fn){return sum(Array.from({length:n},(_,i)=>fn(period(shift(p,-i)))))/n}
 function insights(p){
 let a=period(p),prev=period(shift(p,-1)),res=[],past=[1,2,3].map(i=>period(shift(p,-i)))
@@ -1034,7 +1083,7 @@ function offerBatch43(){
    return line(key,fmt(x.v),x.a+' · '+(pay?'Registra il pagamento del '+it(d)+'. ':already?'Pagamento già presente. ':'')+'Mensile dal '+it(next.d))
  }).join('')
  modal('Ricorrenze da confermare',content+(payments.length?line('Da registrare ora',fmt(sum(payments,x=>x.v))):'')+
- small('Le scadenze future richiedono conferma. Le altre spese programmate restano invariate.')+
+ small('Le uscite future saranno registrate automaticamente alla scadenza.')+
  tools(button('Vai alle spese ricorrenti',recurringDialog)),plans.length?()=>{
    if(version!==raw||localStorage.getItem(key)!==version)throw Error('Archivio aggiornato. Riapri il link per verificare le scadenze.')
    for(const {active,next} of plans){
@@ -1124,6 +1173,8 @@ for(const h of $('view').querySelectorAll('section > h2:not(.head29)')){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(new Date())!==today&&!$('box').open)location.reload()})
 if(!raw&&location.hash==='#demo')demo();else{if(db.rows.length&&!period(m).length)m=db.rows.map(x=>x.d).sort().at(-1).slice(0,7);render()}
 readBatch43()
-sync21.init()
+sync21.init().then(()=>{if(!localStorage.getItem(key+'.sync21'))checkDue44()})
+$('box').addEventListener('close',()=>{if(!localStorage.getItem(key+'.sync21'))checkDue44()})
+setInterval(()=>{if(!document.hidden&&!$('box').open&&today!==iso(new Date()))location.reload()},30000)
 if(location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')
 </script></html>
